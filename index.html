@@ -1186,6 +1186,7 @@
       wins: [],
       bioOk: false,
       bioNextAt: 0,
+      holdLeft: 0,
       ludkaSpins: 0,
       questPts: 0
     }, JSON.parse(localStorage.getItem(STORE_KEY) || '{}'));
@@ -1194,10 +1195,8 @@
     if (qp.has('invited')) state.invited = qp.get('invited').split(',').filter(Boolean);
     if (qp.has('claimed')) state.claimedRewards = Array.from(new Set([...state.claimedRewards, ...qp.get('claimed').split(',').filter(Boolean)]));
     if (qp.has('bio')) state.bioOk = qp.get('bio') === '1';
-    // Live Telegram name check even if opened from an older button
-    const liveNameStr = [user.first_name, user.last_name, user.username].filter(Boolean).join(' ').toLowerCase();
-    if (liveNameStr.includes('vismanludka')) state.bioOk = true;
     if (qp.has('bio_next')) state.bioNextAt = parseInt(qp.get('bio_next'), 10) || 0;
+    if (qp.has('hold_left')) state.holdLeft = parseInt(qp.get('hold_left'), 10) || 0;
     if (qp.has('ludka')) state.ludkaSpins = parseInt(qp.get('ludka'), 10) || 0;
     if (qp.has('pts')) state.questPts = parseInt(qp.get('pts'), 10) || 0;
 
@@ -1514,7 +1513,11 @@
         if (activeWheel === 'bio') {
           if (!state.bioOk) {
             haptic('error');
-            showWheelWarn('Добавь @VismanLudka в ник или описание профиля и нажми «Проверить» ниже.', true);
+            if (state.holdLeft > 0) {
+              showWheelWarn(`⏳ Тег @VismanLudka засчитан! Нужно продержать его ещё ${fmtCooldown(state.holdLeft)} (если снять раньше — таймер сбросится).`, true);
+            } else {
+              showWheelWarn('Добавь @VismanLudka в ник или описание профиля, нажми «Проверить» и продержи 24 часа.', true);
+            }
             return;
           }
           const left = bioReadyLeftSec();
@@ -1625,7 +1628,9 @@
       // Wheel pills
       const left = bioReadyLeftSec();
       const bioPill = document.getElementById('bioStatusPill');
-      bioPill.textContent = !state.bioOk ? 'Нет тега' : (left > 0 ? `Через ${fmtCooldown(left)}` : 'Доступно ✓');
+      bioPill.textContent = state.bioOk
+        ? (left > 0 ? `Через ${fmtCooldown(left)}` : 'Доступно ✓')
+        : (state.holdLeft > 0 ? `Держать ${fmtCooldown(state.holdLeft)}` : 'Нужно 24ч');
       document.getElementById('ludkaSpinsPill').textContent = `${state.ludkaSpins} спинов`;
       document.getElementById('questPtsPill').textContent = `${state.questPts} баллов`;
       document.getElementById('ptsBig').textContent = state.questPts;
