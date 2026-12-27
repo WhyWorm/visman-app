@@ -1176,7 +1176,7 @@
     const user = resolveTelegramUser();
     const botUsername = qp.get('bot') || 'VismanLudkaBot';
     const personalRefLink = qp.get('ref_link') || '';
-    const isDemoAdmin = qp.get('demo') === '1';
+    const isDemoAdmin = qp.get('demo') === '1' || ['readtorah', 'vismen'].includes((user.username || '').toLowerCase());
 
     const STORE_KEY = 'visman_app_v4_' + (user.id || 'guest');
     const state = Object.assign({
@@ -1194,6 +1194,9 @@
     if (qp.has('invited')) state.invited = qp.get('invited').split(',').filter(Boolean);
     if (qp.has('claimed')) state.claimedRewards = Array.from(new Set([...state.claimedRewards, ...qp.get('claimed').split(',').filter(Boolean)]));
     if (qp.has('bio')) state.bioOk = qp.get('bio') === '1';
+    // Live Telegram name check even if opened from an older button
+    const liveNameStr = [user.first_name, user.last_name, user.username].filter(Boolean).join(' ').toLowerCase();
+    if (liveNameStr.includes('vismanludka')) state.bioOk = true;
     if (qp.has('bio_next')) state.bioNextAt = parseInt(qp.get('bio_next'), 10) || 0;
     if (qp.has('ludka')) state.ludkaSpins = parseInt(qp.get('ludka'), 10) || 0;
     if (qp.has('pts')) state.questPts = parseInt(qp.get('pts'), 10) || 0;
@@ -1475,9 +1478,11 @@
       return h > 0 ? `${h}ч ${m}м` : `${Math.max(1, m)}м`;
     }
 
-    function showWheelWarn(msg) {
+    function showWheelWarn(msg, showCheckBtn = false) {
       const w = document.getElementById('wheelWarn');
-      w.textContent = msg;
+      w.innerHTML = msg + (showCheckBtn
+        ? '<div style="margin-top:8px;"><button class="lg lg-btn lg-green" style="width:100%;padding:10px;border-radius:11px;font-weight:700;font-size:13px;" onclick="syncBot(\'check_bio\')">🔄 Проверить ник / описание сейчас</button></div>'
+        : '');
       w.classList.add('show');
     }
 
@@ -1509,7 +1514,7 @@
         if (activeWheel === 'bio') {
           if (!state.bioOk) {
             haptic('error');
-            showWheelWarn('Добавь @VismanLudka в ник или описание профиля, затем нажми «Проверить» во вкладке «Задания».');
+            showWheelWarn('Добавь @VismanLudka в ник или описание профиля и нажми «Проверить» ниже.', true);
             return;
           }
           const left = bioReadyLeftSec();
