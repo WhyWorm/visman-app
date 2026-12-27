@@ -8,17 +8,19 @@
   <script src="lottie.min.js" defer></script>
   <style>
     :root {
-      --bg: #0c1122;
-      --card: #151c36;
-      --card-inner: #1d2647;
-      --well: #0b1020;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f5f7fc;
-      --muted: #8f9bb8;
-      --gold: #f8c635;
-      --green: #3ce396;
-      --blue: #55b8ff;
-      --purple: #b884ff;
+      --bg: #0c1226;
+      --card: #161f3d;
+      --card-2: #1d284d;
+      --well: #0b1022;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #ffffff;
+      --muted: #a6b4d6;
+      --blue: #4db8ff;
+      --blue-deep: #2486ff;
+      --red: #ff2d46;
+      --red-deep: #d6152c;
+      --green: #3ef09b;
+      --purple: #be8cff;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -32,10 +34,60 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background: var(--bg);
+      background:
+        radial-gradient(600px 360px at 15% 0%, rgba(56, 148, 255, 0.18), transparent 65%),
+        radial-gradient(500px 320px at 88% 12%, rgba(255, 45, 70, 0.12), transparent 65%),
+        var(--bg);
+      background-attachment: fixed;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Falling Snowflakes */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* === GOLDEN BEAR ENTRY SPLASH === */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: radial-gradient(circle at 50% 42%, #1d2952 0%, #0b1022 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-bear {
+      width: 156px;
+      height: 156px;
+      filter: drop-shadow(0 12px 32px rgba(255, 200, 60, 0.35));
+    }
+    .splash-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .splash-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--blue);
     }
 
     /* === APPLE LIQUID GLASS (iOS WKWebView SAFE) === */
@@ -47,9 +99,9 @@
       transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.16s ease;
     }
     .lg-btn {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.26);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 20px rgba(0, 0, 0, 0.28);
       color: var(--text);
       cursor: pointer;
     }
@@ -58,42 +110,44 @@
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background: radial-gradient(120px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.24), transparent 70%);
-      opacity: 0.6;
+      background: radial-gradient(120px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.26), transparent 70%);
+      opacity: 0.65;
       pointer-events: none;
     }
     .lg-btn:active:not(:disabled) { transform: scale(0.968); }
     .lg-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .lg-gold {
-      background: linear-gradient(180deg, rgba(255, 214, 90, 0.95) 0%, rgba(242, 186, 36, 0.88) 100%);
-      border: 1px solid rgba(255, 240, 180, 0.65);
-      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 8px 20px rgba(248, 198, 53, 0.22);
-      color: #131726;
+    .lg-blue {
+      background: linear-gradient(180deg, #6dc9ff 0%, #2f96ff 100%);
+      border: 1px solid rgba(196, 236, 255, 0.72);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 8px 22px rgba(47, 150, 255, 0.34);
+      color: #071429;
+    }
+    .lg-red {
+      background: linear-gradient(180deg, #ff455b 0%, #db1730 100%);
+      border: 1px solid rgba(255, 168, 178, 0.68);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), 0 8px 22px rgba(255, 45, 70, 0.34);
+      color: #ffffff;
     }
     .lg-green {
-      background: linear-gradient(180deg, rgba(84, 242, 166, 0.94) 0%, rgba(42, 212, 132, 0.88) 100%);
-      border: 1px solid rgba(182, 255, 220, 0.65);
-      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 8px 20px rgba(60, 227, 150, 0.22);
-      color: #091a12;
-    }
-    .lg-blue {
-      background: linear-gradient(180deg, rgba(114, 204, 255, 0.94) 0%, rgba(62, 164, 255, 0.88) 100%);
-      border: 1px solid rgba(196, 236, 255, 0.65);
-      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 8px 20px rgba(85, 184, 255, 0.22);
-      color: #091426;
+      background: linear-gradient(180deg, #5ef5ac 0%, #22d683 100%);
+      border: 1px solid rgba(186, 255, 222, 0.72);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 8px 22px rgba(34, 214, 131, 0.32);
+      color: #061c11;
     }
     .lg-purple {
-      background: linear-gradient(180deg, rgba(206, 162, 255, 0.94) 0%, rgba(164, 108, 255, 0.88) 100%);
-      border: 1px solid rgba(232, 208, 255, 0.65);
-      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 8px 20px rgba(184, 132, 255, 0.22);
-      color: #120c24;
+      background: linear-gradient(180deg, #d3a8ff 0%, #9b5cff 100%);
+      border: 1px solid rgba(236, 214, 255, 0.72);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 8px 22px rgba(155, 92, 255, 0.34);
+      color: #110924;
     }
 
     .app {
-      max-width: 460px;
+      position: relative;
+      z-index: 2;
+      max-width: 470px;
       margin: 0 auto;
-      padding: 16px 14px calc(104px + var(--safe-bottom));
+      padding: 16px 14px calc(110px + var(--safe-bottom));
       min-height: 100vh;
     }
 
@@ -101,100 +155,134 @@
     .screen.active { display: block; }
 
     .header-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
       text-align: center;
       margin: 2px 0 16px;
       text-transform: uppercase;
     }
 
-    /* === ROULETTE CARDS (WITH REAL TGS PEPE LOTTIES) === */
-    .wheel-card {
-      border-radius: 22px;
-      padding: 16px;
+    /* Reminder Banner (подкачка/напоминалка при входе) */
+    .nudge-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(47, 150, 255, 0.26), rgba(255, 45, 70, 0.18));
+      border: 1px solid rgba(110, 198, 255, 0.38);
+      border-radius: 18px;
+      padding: 12px 14px;
       margin-bottom: 14px;
-      border: 1px solid var(--border);
-      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
-    .wheel-card.c-green { background: #102e2b; border-color: rgba(60, 227, 150, 0.16); }
-    .wheel-card.c-blue  { background: #102446; border-color: rgba(85, 184, 255, 0.16); }
-    .wheel-card.c-purple{ background: #221642; border-color: rgba(184, 132, 255, 0.18); }
+    .nudge-banner.hidden { display: none; }
+    .nudge-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .nudge-close {
+      background: rgba(255, 255, 255, 0.14);
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* === WHEEL CARDS (WITH ANIMATED TOY BEARS!) === */
+    .wheel-card {
+      border-radius: 24px;
+      padding: 18px 16px 16px;
+      margin-bottom: 15px;
+      border: 1.5px solid var(--border);
+      position: relative;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+    }
+    .wheel-card.c-green  { background: #103530; border-color: rgba(62, 240, 155, 0.26); }
+    .wheel-card.c-blue   { background: #112a52; border-color: rgba(77, 184, 255, 0.28); }
+    .wheel-card.c-purple { background: #28184f; border-color: rgba(190, 140, 255, 0.28); }
 
     .wc-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .wc-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      letter-spacing: 0.25px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
     }
-    .c-green .wc-title { color: #54f5a8; }
-    .c-blue .wc-title { color: #67c4ff; }
-    .c-purple .wc-title { color: #c99aff; }
+    .c-green .wc-title  { color: #5ef5ac; }
+    .c-blue .wc-title   { color: #6dc9ff; }
+    .c-purple .wc-title { color: #d3a8ff; }
 
     .wc-pill {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       white-space: nowrap;
     }
     .wc-sub {
-      font-size: 13px;
-      line-height: 1.38;
-      color: #c5d1ea;
-      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.4;
+      color: #d8e3fb;
+      margin: 0 0 15px;
     }
 
-    .pepe-spin-btn {
+    .bear-spin-btn {
       width: 100%;
-      height: 70px;
-      border-radius: 17px;
+      height: 76px;
+      border-radius: 19px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding-left: 66px;
+      padding-left: 74px;
       padding-right: 16px;
-      font-size: 15.5px;
-      font-weight: 800;
-      letter-spacing: 0.35px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
       overflow: visible;
     }
-    .pepe-slot {
+    .bear-slot {
       position: absolute;
-      left: 4px;
-      bottom: -2px;
-      width: 74px;
-      height: 74px;
+      left: 2px;
+      bottom: -4px;
+      width: 82px;
+      height: 82px;
       pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
     }
 
-    /* === COMMON CARDS & GIFT TAB === */
+    /* === CARDS & GIFT TAB (RED ACCENT AS ON SCREENSHOT 1) === */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      margin-bottom: 12px;
+      border-radius: 22px;
+      padding: 18px 16px;
+      margin-bottom: 13px;
     }
-    .card-h { font-size: 16.5px; font-weight: 700; margin: 0 0 6px; line-height: 1.25; }
-    .card-p { font-size: 13.5px; line-height: 1.45; color: var(--muted); margin: 0 0 14px; }
+    .card-h { font-size: 18px; font-weight: 800; margin: 0 0 7px; line-height: 1.25; }
+    .card-p { font-size: 14.5px; line-height: 1.45; color: var(--muted); margin: 0 0 15px; }
 
     .segmented {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: rgba(21, 28, 54, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-radius: 15px;
+      background: rgba(22, 31, 61, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
       padding: 4px;
       margin-bottom: 14px;
       gap: 4px;
@@ -202,109 +290,111 @@
     .seg-btn {
       border: 1px solid transparent;
       background: transparent;
-      color: var(--muted);
-      font: 600 13.5px/1 inherit;
-      padding: 11px 6px;
-      border-radius: 11px;
+      color: #b2bfe0;
+      font: 700 14.5px/1 inherit;
+      padding: 12px 6px;
+      border-radius: 12px;
       cursor: pointer;
     }
     .seg-btn.active {
-      background: linear-gradient(180deg, rgba(255, 214, 90, 0.95), rgba(242, 186, 36, 0.88));
-      border-color: rgba(255, 240, 180, 0.65);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      color: #131726;
-      font-weight: 700;
+      background: linear-gradient(180deg, #ff455b 0%, #db1730 100%);
+      border-color: rgba(255, 172, 182, 0.65);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 14px rgba(255, 45, 70, 0.34);
+      color: #ffffff;
+      font-weight: 800;
     }
 
     .subtab { display: none; }
     .subtab.active { display: block; }
 
-    .steps { display: flex; flex-direction: column; gap: 11px; }
-    .step { display: flex; align-items: center; gap: 12px; }
+    .steps { display: flex; flex-direction: column; gap: 13px; }
+    .step { display: flex; align-items: center; gap: 13px; }
     .step-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: rgba(248, 198, 53, 0.14);
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ff3e55, #cc162c);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     .step-badge.green {
-      background: rgba(60, 227, 150, 0.15);
+      background: rgba(62, 240, 155, 0.18);
       color: var(--green);
+      box-shadow: none;
     }
-    .step-label { font-size: 14.5px; font-weight: 600; }
+    .step-label { font-size: 15.5px; font-weight: 700; }
 
     .btn-full {
       width: 100%;
-      border-radius: 14px;
-      padding: 14px 16px;
-      font: 700 14.5px/1 inherit;
+      border-radius: 16px;
+      padding: 15px 16px;
+      font: 800 15.5px/1 inherit;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
 
-    /* Progress */
+    /* Progress (BLUE instead of yellow!) */
     .prog-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .prog-title { font-size: 15.5px; font-weight: 700; }
-    .prog-count { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
-    .bar-bg { height: 10px; border-radius: 999px; background: var(--well); overflow: hidden; margin-bottom: 9px; }
-    .bar-fg { height: 100%; width: 0%; background: var(--gold); border-radius: 999px; transition: width 0.25s ease; }
-    .prog-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 14px; gap: 8px; }
+    .prog-title { font-size: 17px; font-weight: 800; }
+    .prog-count { font-size: 20px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+    .bar-bg { height: 11px; border-radius: 999px; background: var(--well); overflow: hidden; margin-bottom: 9px; }
+    .bar-fg { height: 100%; width: 0%; background: linear-gradient(90deg, #2486ff, #6dc9ff); border-radius: 999px; transition: width 0.25s ease; }
+    .prog-meta { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: var(--muted); margin-bottom: 14px; gap: 8px; }
     .prog-meta b { color: var(--text); }
 
     .acc-btn {
       width: 100%;
-      border-radius: 13px;
-      padding: 13px 14px;
-      font: 600 14px/1 inherit;
+      border-radius: 14px;
+      padding: 14px 15px;
+      font: 700 15px/1 inherit;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 8px;
+      margin-top: 9px;
     }
-    .acc-btn .left { display: flex; align-items: center; gap: 8px; }
-    .acc-btn .arrow { color: var(--gold); font-size: 10px; transition: transform 0.18s ease; }
+    .acc-btn .left { display: flex; align-items: center; gap: 9px; }
+    .acc-btn .arrow { color: var(--blue); font-size: 11px; transition: transform 0.18s ease; }
     .acc-btn.open .arrow { transform: rotate(180deg); }
     .acc-body {
       display: none;
-      margin-top: 6px;
-      padding: 12px 14px;
-      border-radius: 12px;
+      margin-top: 7px;
+      padding: 13px 15px;
+      border-radius: 13px;
       background: var(--well);
-      font-size: 13px;
+      font-size: 14px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .acc-body.open { display: block; }
     .acc-body b { color: var(--text); }
 
-    /* Reward Tier Rows with REAL TGS Lottie */
-    .rewards-stack { display: flex; flex-direction: column; gap: 9px; }
+    /* Reward Tier Rows (BLUE border on target!) */
+    .rewards-stack { display: flex; flex-direction: column; gap: 10px; }
     .reward-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 10px 12px;
-      border-radius: 16px;
-      background: #1a2240;
-      border: 1.5px solid transparent;
+      padding: 12px 13px;
+      border-radius: 18px;
+      background: #1c2648;
+      border: 1.5px solid rgba(255, 255, 255, 0.06);
     }
-    .reward-item.current { border-color: var(--gold); }
-    .reward-item.done { border-color: rgba(60, 227, 150, 0.55); }
-    .reward-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .reward-item.current { border-color: var(--blue); box-shadow: 0 0 18px rgba(77, 184, 255, 0.22); }
+    .reward-item.done { border-color: rgba(62, 240, 155, 0.6); }
+    .reward-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .reward-anim {
-      width: 48px;
-      height: 48px;
-      border-radius: 13px;
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
       background: var(--well);
       display: flex;
       align-items: center;
@@ -313,131 +403,83 @@
       overflow: hidden;
       padding: 4px;
     }
-    .reward-name { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
-    .reward-sub { font-size: 12.5px; color: var(--muted); }
+    .reward-name { font-size: 16px; font-weight: 800; margin-bottom: 3px; }
+    .reward-sub { font-size: 13.5px; color: var(--muted); }
     .reward-tag {
       background: var(--well);
       color: var(--text);
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 8px 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 9px 14px;
       border-radius: 999px;
       white-space: nowrap;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .reward-tag.claimed { color: var(--green); }
-    .rewards-foot {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.45;
-      margin: 12px 4px 2px;
-    }
+    .rewards-foot { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 12px 4px 2px; }
     .rewards-foot b { color: var(--text); }
 
-    /* Rules Cards (Screenshots 6 & 7) */
+    /* Rules Cards (Red Badges as in Screenshot 1!) */
     .rule-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-      margin-bottom: 10px;
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-    .rule-card h3 { font-size: 15px; font-weight: 700; margin: 0 0 5px; }
-    .rule-card p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.45; }
-    .tag-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0 8px;
-    }
-    .chip {
-      background: #232d54;
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 999px;
-    }
-
-    /* === TASKS TAB (Screenshots 2 & 3) === */
-    .pts-card {
-      background: #102c2a;
-      border: 1px solid rgba(60, 227, 150, 0.16);
       border-radius: 20px;
       padding: 16px;
+      margin-bottom: 11px;
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+    }
+    .rule-card h3 { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
+    .rule-card p { font-size: 14px; color: var(--muted); margin: 0; line-height: 1.45; }
+    .tag-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 11px 0 9px; }
+    .chip { background: #26325d; color: var(--text); font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; }
+
+    /* === TASKS TAB (BLUE points instead of yellow!) === */
+    .pts-card {
+      background: #103331;
+      border: 1.5px solid rgba(62, 240, 155, 0.22);
+      border-radius: 22px;
+      padding: 18px 16px;
       margin-bottom: 14px;
     }
-    .pts-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .pts-num {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--gold);
-    }
+    .pts-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .pts-num { font-size: 28px; font-weight: 900; color: var(--blue); }
 
     .quest-group {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 15px;
-      margin-bottom: 12px;
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 13px;
     }
-    .qg-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .qg-title { font-size: 15.5px; font-weight: 700; }
+    .qg-head { display: flex; align-items: center; gap: 11px; margin-bottom: 13px; }
+    .qg-title { font-size: 16.5px; font-weight: 800; }
 
-    .quest-item {
-      padding: 12px 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-    }
+    .quest-item { padding: 13px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
     .quest-item:first-of-type { border-top: none; padding-top: 2px; }
     .quest-item:last-of-type { padding-bottom: 0; }
 
-    .qi-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    .qi-name { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
-    .qi-pts { font-size: 14.5px; font-weight: 800; color: var(--gold); white-space: nowrap; }
-    .qi-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
-    .qi-link { color: var(--green); font-weight: 600; }
+    .qi-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+    .qi-name { font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+    .qi-pts { font-size: 16px; font-weight: 900; color: var(--blue); white-space: nowrap; }
+    .qi-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 10px; }
+    .qi-link { color: var(--green); font-weight: 700; }
 
-    .btn-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .btn-pair button {
-      border-radius: 13px;
-      padding: 12px 10px;
-      font: 700 13.5px/1 inherit;
-    }
+    .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .btn-pair button { border-radius: 14px; padding: 13px 10px; font: 800 14.5px/1 inherit; }
 
     .copy-dashed {
-      border: 1.5px dashed rgba(143, 155, 184, 0.35);
-      background: #0f162e;
-      border-radius: 13px;
-      padding: 12px;
+      border: 1.5px dashed rgba(109, 201, 255, 0.45);
+      background: #0f1733;
+      border-radius: 14px;
+      padding: 13px;
       text-align: center;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
       cursor: pointer;
     }
-    .copy-dashed .val { font-size: 14.5px; font-weight: 700; color: #fff; margin-bottom: 3px; }
-    .copy-dashed .hint { font-size: 11.5px; color: var(--muted); }
+    .copy-dashed .val { font-size: 15.5px; font-weight: 800; color: #fff; margin-bottom: 3px; }
+    .copy-dashed .hint { font-size: 12px; color: var(--muted); }
 
     /* === LIQUID GLASS FLOATING DOCK === */
     .dock-wrap {
@@ -451,20 +493,13 @@
       padding: 0 14px;
       pointer-events: none;
     }
-    .dock-bar {
-      width: 100%;
-      max-width: 432px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      pointer-events: auto;
-    }
+    .dock-bar { width: 100%; max-width: 442px; display: flex; align-items: center; gap: 10px; pointer-events: auto; }
     .dock-tabs {
       flex: 1;
-      background: linear-gradient(180deg, rgba(28, 36, 66, 0.74) 0%, rgba(16, 22, 44, 0.86) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 14px 32px rgba(0, 0, 0, 0.54);
-      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(28, 38, 72, 0.78) 0%, rgba(16, 22, 46, 0.90) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 14px 34px rgba(0, 0, 0, 0.56);
+      border-radius: 30px;
       padding: 5px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -473,56 +508,48 @@
     .dock-tab {
       border: 1px solid transparent;
       background: transparent;
-      color: #a9b5d4;
-      border-radius: 22px;
-      padding: 8px 4px;
+      color: #b4c1e2;
+      border-radius: 24px;
+      padding: 9px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
       cursor: pointer;
-      font: 600 11.5px/1 inherit;
+      font: 700 12px/1 inherit;
       transition: all 0.2s cubic-bezier(0.22, 1.3, 0.36, 1);
     }
-    .dock-tab svg {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
+    .dock-tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .dock-tab.active-blue {
-      background: linear-gradient(180deg, rgba(114, 204, 255, 0.95), rgba(56, 158, 255, 0.88));
-      border-color: rgba(196, 234, 255, 0.7);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      color: #0b1324;
-      font-weight: 700;
+      background: linear-gradient(180deg, #6dc9ff, #2f96ff);
+      border-color: rgba(196, 236, 255, 0.75);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      color: #071429;
+      font-weight: 800;
     }
-    .dock-tab.active-gold {
-      background: linear-gradient(180deg, rgba(255, 216, 102, 0.95), rgba(242, 186, 36, 0.88));
-      border-color: rgba(255, 242, 188, 0.7);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      color: #141726;
-      font-weight: 700;
+    .dock-tab.active-red {
+      background: linear-gradient(180deg, #ff455b, #db1730);
+      border-color: rgba(255, 176, 184, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62);
+      color: #ffffff;
+      font-weight: 800;
     }
     .dock-tab.active-green {
-      background: linear-gradient(180deg, rgba(84, 242, 166, 0.95), rgba(42, 212, 132, 0.88));
-      border-color: rgba(182, 255, 220, 0.7);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
-      color: #091a12;
-      font-weight: 700;
+      background: linear-gradient(180deg, #5ef5ac, #22d683);
+      border-color: rgba(186, 255, 222, 0.75);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      color: #061c11;
+      font-weight: 800;
     }
 
     .dock-avatar {
-      width: 58px;
-      height: 58px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
-      background: linear-gradient(180deg, rgba(36, 46, 82, 0.78), rgba(18, 24, 46, 0.88));
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 12px 28px rgba(0, 0, 0, 0.5);
+      background: linear-gradient(180deg, rgba(38, 50, 90, 0.82), rgba(18, 24, 48, 0.90));
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.44), 0 12px 28px rgba(0, 0, 0, 0.52);
       padding: 3px;
       cursor: pointer;
       flex-shrink: 0;
@@ -532,13 +559,13 @@
       justify-content: center;
     }
     .dock-avatar img, .av-letter { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-    .av-letter { background: #1f2848; color: var(--gold); font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .av-letter { background: #1f2b52; color: var(--blue); font-weight: 900; font-size: 20px; display: flex; align-items: center; justify-content: center; }
 
     /* Modals */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(6, 9, 20, 0.78);
+      background: rgba(6, 9, 20, 0.80);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       z-index: 90;
@@ -552,270 +579,154 @@
 
     .sheet {
       width: 100%;
-      max-width: 440px;
-      background: linear-gradient(180deg, rgba(28, 36, 64, 0.96), rgba(16, 22, 42, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 24px 60px rgba(0, 0, 0, 0.65);
-      border-radius: 24px;
-      padding: 18px 16px 20px;
+      max-width: 444px;
+      background: linear-gradient(180deg, rgba(28, 38, 70, 0.97), rgba(15, 21, 44, 0.99));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 24px 60px rgba(0, 0, 0, 0.68);
+      border-radius: 26px;
+      padding: 20px 16px 22px;
       position: relative;
     }
     .sheet-close {
       position: absolute;
       top: 14px;
       right: 14px;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      font-size: 15px;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .prof-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .prof-head { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
     .prof-av {
-      width: 48px; height: 48px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
-      background: #1f2848; border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: var(--gold);
+      width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+      background: #1f2b52; border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; color: var(--blue);
     }
     .prof-av img { width: 100%; height: 100%; object-fit: cover; }
-    .sheet-name { font-size: 17px; font-weight: 700; margin: 0 0 2px; }
-    .sheet-user { font-size: 13px; color: var(--muted); margin: 0; }
-    .sheet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-    .sheet-stat { background: var(--well); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 14px; padding: 11px 12px; }
-    .sheet-stat .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .sheet-stat .v { font-size: 17px; font-weight: 800; }
-    .sheet-list { background: var(--well); border-radius: 14px; padding: 11px 12px; font-size: 13px; color: var(--muted); max-height: 140px; overflow-y: auto; line-height: 1.5; }
+    .sheet-name { font-size: 18px; font-weight: 800; margin: 0 0 2px; }
+    .sheet-user { font-size: 13.5px; color: var(--muted); margin: 0; }
+    .sheet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
+    .sheet-stat { background: var(--well); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 15px; padding: 12px 13px; }
+    .sheet-stat .k { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+    .sheet-stat .v { font-size: 18px; font-weight: 900; }
+    .sheet-list { background: var(--well); border-radius: 15px; padding: 12px 13px; font-size: 13.5px; color: var(--muted); max-height: 150px; overflow-y: auto; line-height: 1.5; }
 
-    /* === LUXURY FORTUNE WHEEL WITH REAL TELEGRAM LOTTIE ICONS === */
-    .wheel-stage {
-      position: relative;
-      width: 292px;
-      height: 292px;
-      margin: 14px auto 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    /* === FORTUNE WHEEL === */
+    .wheel-stage { position: relative; width: 296px; height: 296px; margin: 14px auto 18px; display: flex; align-items: center; justify-content: center; }
     .wheel-bezel {
-      position: relative;
-      width: 288px;
-      height: 288px;
-      border-radius: 50%;
-      padding: 11px;
-      background: linear-gradient(145deg, #2b3563 0%, #111730 50%, #26305a 100%);
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.28),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.65),
-        0 0 0 1.5px rgba(255, 255, 255, 0.14),
-        0 18px 42px rgba(0, 0, 0, 0.62);
+      position: relative; width: 292px; height: 292px; border-radius: 50%; padding: 11px;
+      background: linear-gradient(145deg, #2d3b70 0%, #111836 50%, #273566 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(0, 0, 0, 0.65), 0 0 0 1.5px rgba(255, 255, 255, 0.16), 0 18px 42px rgba(0, 0, 0, 0.62);
     }
-    .wheel-studs {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      pointer-events: none;
-    }
+    .wheel-studs { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
     .wheel-stud {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 6px;
-      height: 6px;
-      margin: -3px;
-      border-radius: 50%;
-      background: #ffd96a;
-      box-shadow: 0 0 8px rgba(255, 217, 106, 0.85);
+      position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%;
+      background: #7cd0ff; box-shadow: 0 0 8px rgba(77, 184, 255, 0.9);
     }
-    .wheel-disk {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      overflow: hidden;
-      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.55);
-      will-change: transform;
-    }
-    .wheel-svg-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    .wheel-disk { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.55); will-change: transform; }
+    .wheel-svg-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .wheel-sector-item {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 68px;
-      height: 120px;
-      margin-left: -34px;
-      margin-top: -120px;
-      transform-origin: 50% 120px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding-top: 12px;
-      pointer-events: none;
+      position: absolute; left: 50%; top: 50%; width: 72px; height: 122px; margin-left: -36px; margin-top: -122px;
+      transform-origin: 50% 122px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 12px; pointer-events: none;
     }
-    .wheel-sector-ico {
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-    }
-    .wheel-sector-ico-text {
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1;
-      text-align: center;
-    }
-    .wheel-sector-lbl {
-      margin-top: 3px;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-      white-space: nowrap;
-    }
+    .wheel-sector-ico { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
+    .wheel-sector-ico-text { font-size: 17px; font-weight: 900; line-height: 1; text-align: center; }
+    .wheel-sector-lbl { margin-top: 3px; font-size: 11px; font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); white-space: nowrap; }
     .wheel-hub {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: linear-gradient(180deg, rgba(44, 56, 98, 0.92), rgba(16, 22, 46, 0.98));
-      border: 2px solid rgba(255, 226, 128, 0.78);
-      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.4), 0 6px 18px rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      color: var(--gold);
-      z-index: 4;
-      pointer-events: none;
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%;
+      background: linear-gradient(180deg, rgba(44, 62, 114, 0.94), rgba(16, 22, 48, 0.98));
+      border: 2px solid rgba(109, 201, 255, 0.85);
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.42), 0 6px 18px rgba(0, 0, 0, 0.65);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--blue); z-index: 4; pointer-events: none;
     }
-    .wheel-pointer {
-      position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 28px;
-      height: 30px;
-      z-index: 6;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
-      pointer-events: none;
-    }
+    .wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 28px; height: 30px; z-index: 6; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65)); pointer-events: none; }
     .wheel-res {
-      display: none;
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(60, 227, 150, 0.12);
-      border: 1px solid rgba(60, 227, 150, 0.35);
-      color: #7bf9bc;
-      font-weight: 700;
-      font-size: 14.5px;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
+      display: none; margin-top: 12px; padding: 12px 14px; border-radius: 16px;
+      background: rgba(62, 240, 155, 0.14); border: 1px solid rgba(62, 240, 155, 0.4);
+      color: #7bf9bc; font-weight: 800; font-size: 15px; align-items: center; justify-content: center; gap: 10px;
     }
     .wheel-res.show { display: flex; }
-    .wheel-res-anim { width: 42px; height: 42px; flex-shrink: 0; }
-    .prizes-strip {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 0 0 12px;
+    .wheel-res-anim { width: 44px; height: 44px; flex-shrink: 0; }
+    .prizes-strip { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .prize-chip { font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.10); color: #dbe6ff; }
+    .wheel-warn {
+      display: none; margin-top: 10px; padding: 11px 13px; border-radius: 14px;
+      background: rgba(77, 184, 255, 0.14); border: 1px solid rgba(77, 184, 255, 0.45);
+      color: #c2e7ff; font-size: 13.5px; font-weight: 600; line-height: 1.4; text-align: center;
     }
-    .prize-chip {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #c5d1ea;
-    }
+    .wheel-warn.show { display: block; }
 
     .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-120px);
-      background: rgba(24, 32, 58, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.22); color: var(--text);
-      padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
-      z-index: 200; transition: transform 0.22s ease;
-      width: min(92vw, 380px); text-align: center; line-height: 1.38;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-130px);
+      background: rgba(22, 32, 62, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(109, 201, 255, 0.35); color: var(--text);
+      padding: 12px 16px; border-radius: 15px; font-size: 14px; font-weight: 700;
+      z-index: 250; transition: transform 0.22s ease;
+      width: min(92vw, 390px); text-align: center; line-height: 1.38;
       white-space: normal; word-break: break-word;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
-    .wheel-warn {
-      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 13px;
-      background: rgba(248, 198, 53, 0.14); border: 1px solid rgba(248, 198, 53, 0.4);
-      color: #ffe285; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center;
-    }
-    .wheel-warn.show { display: block; }
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="liquid-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="7" result="noise"/>
-        <feGaussianBlur in="noise" stdDeviation="2.5" result="smoothNoise"/>
-        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Golden Bear Splash -->
+  <div id="splash">
+    <div class="splash-bear" id="splashBear"></div>
+    <div class="splash-title">VISMAN | BOT</div>
+    <div class="splash-sub">Подарки, рулетка и NFT</div>
+  </div>
 
   <div class="toast" id="toast">Готово</div>
 
   <main class="app">
+    <!-- Reminder Nudge on Entry -->
+    <div class="nudge-banner" id="nudgeBanner">
+      <div class="nudge-text" id="nudgeText">❄️ Приглашай друзей в <b>@VismanLudka</b> и забирай подарки до NFT!</div>
+      <button class="nudge-close" onclick="closeNudge()">✕</button>
+    </div>
+
     <!-- ==================== TAB 1: РУЛЕТКА ==================== -->
     <section id="tab-roulette" class="screen active">
       <div class="header-title">РУЛЕТКА</div>
 
-      <!-- Free Wheel (24h for @VismanLudka in bio/nick) -->
       <div class="wheel-card c-green">
         <div class="wc-head">
           <div class="wc-title">БЕСПЛАТНОЕ КОЛЕСО УДАЧИ:</div>
-          <span class="wc-pill" id="bioStatusPill">Проверка...</span>
+          <span class="wc-pill" id="bioStatusPill">Нужно 24ч</span>
         </div>
         <p class="wc-sub">Поставь <b>@VismanLudka</b> в описание или ник и крути раз в 24 часа!</p>
-        <button class="lg lg-btn lg-green pepe-spin-btn" onclick="openWheel('bio')">
-          <span class="pepe-slot" id="pepeGreen"></span>
+        <button class="lg lg-btn lg-green bear-spin-btn" onclick="openWheel('bio')">
+          <span class="bear-slot" id="bearGreen"></span>
           ВРАЩАТЬ КОЛЕСО
         </button>
       </div>
 
-      <!-- Ludka Spins Wheel -->
       <div class="wheel-card c-blue">
         <div class="wc-head">
           <div class="wc-title">КОЛЕСО ЗА ЛУДКУ:</div>
           <span class="wc-pill" id="ludkaSpinsPill">0 спинов</span>
         </div>
         <p class="wc-sub">Получай призы до NFT за прокруты в <b>@VismanLudka</b></p>
-        <button class="lg lg-btn lg-blue pepe-spin-btn" onclick="openWheel('ludka')">
-          <span class="pepe-slot" id="pepeBlue"></span>
+        <button class="lg lg-btn lg-blue bear-spin-btn" onclick="openWheel('ludka')">
+          <span class="bear-slot" id="bearBlue"></span>
           ВРАЩАТЬ КОЛЕСО
         </button>
       </div>
 
-      <!-- Quest Wheel -->
       <div class="wheel-card c-purple">
         <div class="wc-head">
           <div class="wc-title">КВЕСТОВОЕ КОЛЕСО:</div>
           <span class="wc-pill" id="questPtsPill">0 баллов</span>
         </div>
         <p class="wc-sub">Выполняй задания, копи баллы и крути без ограничений по времени</p>
-        <button class="lg lg-btn lg-purple pepe-spin-btn" onclick="openWheel('quest')">
-          <span class="pepe-slot" id="pepePurple"></span>
+        <button class="lg lg-btn lg-purple bear-spin-btn" onclick="openWheel('quest')">
+          <span class="bear-slot" id="bearPurple"></span>
           ВРАЩАТЬ КОЛЕСО
         </button>
       </div>
@@ -831,7 +742,6 @@
         <button class="seg-btn" onclick="switchGiftSub('rules', this)">Правила</button>
       </div>
 
-      <!-- Subtab: Задание -->
       <div id="sub-task" class="subtab active">
         <div class="card">
           <div class="card-h">Приводи друзей и получай подарки!</div>
@@ -843,13 +753,12 @@
           </div>
         </div>
         <div class="card" style="padding: 12px;">
-          <button class="lg lg-btn lg-gold btn-full" onclick="copyRefLink()">
+          <button class="lg lg-btn lg-blue btn-full" onclick="copyRefLink()">
             <span>🔗</span> Получить мою ссылку
           </button>
         </div>
       </div>
 
-      <!-- Subtab: Награды -->
       <div id="sub-rewards" class="subtab">
         <div class="card">
           <div class="prog-top">
@@ -890,7 +799,6 @@
         </div>
       </div>
 
-      <!-- Subtab: Правила -->
       <div id="sub-rules" class="subtab">
         <div class="rule-card">
           <div class="step-badge">1</div>
@@ -940,13 +848,12 @@
           <div class="card-h" style="margin:0;">Твои баллы</div>
           <div class="pts-num" id="ptsBig">0</div>
         </div>
-        <p class="card-p" style="margin-bottom:12px;">Выполняй задания, получай баллы, за баллы крути квестовое колесо</p>
+        <p class="card-p" style="margin-bottom:13px;">Выполняй задания, получай баллы, за баллы крути квестовое колесо</p>
         <button class="lg lg-btn lg-purple btn-full" onclick="switchTab('roulette'); openWheel('quest')">
           К квестовому колесу
         </button>
       </div>
 
-      <!-- Group 1: Invite Friends -->
       <div class="quest-group">
         <div class="qg-head">
           <div class="step-badge green">1</div>
@@ -958,7 +865,7 @@
             <div class="qi-pts">+50</div>
           </div>
           <div class="qi-sub">Приглашено друзей: <b id="qRefProg">0 / 1</b></div>
-          <div class="bar-bg" style="height:7px; margin-bottom:12px;"><div class="bar-fg" id="qRefBar" style="background:var(--green);"></div></div>
+          <div class="bar-bg" style="height:8px; margin-bottom:12px;"><div class="bar-fg" id="qRefBar" style="background:var(--green);"></div></div>
           <div class="btn-pair">
             <button class="lg lg-btn" onclick="copyRefLink()">Пригласить</button>
             <button class="lg lg-btn lg-green" onclick="syncBot('check_ref_task')">Проверить</button>
@@ -966,7 +873,6 @@
         </div>
       </div>
 
-      <!-- Group 2: Subscriptions -->
       <div class="quest-group">
         <div class="qg-head">
           <div class="step-badge green">2</div>
@@ -994,13 +900,11 @@
         </div>
       </div>
 
-      <!-- Group 3: Text in Nick or Bio -->
       <div class="quest-group">
         <div class="qg-head">
           <div class="step-badge green">3</div>
           <div class="qg-title">Текст в нике или описании</div>
         </div>
-
         <div class="quest-item">
           <div class="qi-top">
             <div class="qi-name">Добавь наш текст в никнейм на 24 часа</div>
@@ -1077,11 +981,11 @@
         <svg class="wheel-pointer" viewBox="0 0 32 34">
           <defs>
             <linearGradient id="ptrG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffe78a"/>
-              <stop offset="100%" stop-color="#e5a916"/>
+              <stop offset="0%" stop-color="#8bd6ff"/>
+              <stop offset="100%" stop-color="#2486ff"/>
             </linearGradient>
           </defs>
-          <path d="M16 32 L3 8 Q2 2 8 2 L24 2 Q30 2 29 8 Z" fill="url(#ptrG)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
+          <path d="M16 32 L3 8 Q2 2 8 2 L24 2 Q30 2 29 8 Z" fill="url(#ptrG)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5"/>
         </svg>
         <div class="wheel-bezel">
           <div class="wheel-studs" id="wheelStuds"></div>
@@ -1090,7 +994,7 @@
         </div>
       </div>
       <div class="prizes-strip" id="prizesStrip"></div>
-      <button class="lg lg-btn lg-gold btn-full" id="spinBtn" onclick="runSpin()">Вращать</button>
+      <button class="lg lg-btn lg-blue btn-full" id="spinBtn" onclick="runSpin()">Вращать</button>
       <div class="wheel-warn" id="wheelWarn"></div>
       <div class="wheel-res" id="wheelRes">
         <div class="wheel-res-anim" id="wheelResAnim"></div>
@@ -1116,13 +1020,50 @@
         <div class="sheet-stat"><div class="k">Спины лудки</div><div class="v" id="pSpins">0</div></div>
         <div class="sheet-stat"><div class="k">Тег @VismanLudka</div><div class="v" id="pBio">Нет</div></div>
       </div>
-      <div style="font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px;">Полученные подарки</div>
+      <div style="font-size:13.5px; font-weight:700; color:var(--muted); margin-bottom:6px;">Полученные подарки</div>
       <div class="sheet-list" id="pInv">Пока ничего нет.</div>
     </div>
   </div>
 
   <script>
-    // Specular highlight tracking for Apple Liquid Glass
+    // Soft falling snowflakes canvas
+    (function initSnow() {
+      const c = document.getElementById('snowCanvas');
+      const ctx = c.getContext('2d');
+      let w, h, flakes = [];
+      function resize() {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+        flakes = Array.from({ length: 34 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1.4 + Math.random() * 2.6,
+          vy: 0.35 + Math.random() * 0.75,
+          vx: (Math.random() - 0.5) * 0.45,
+          a: 0.25 + Math.random() * 0.5
+        }));
+      }
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.015) * 0.22;
+          if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+          if (f.x < -6) f.x = w + 6;
+          if (f.x > w + 6) f.x = -6;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(220, 238, 255, ${f.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(loop);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      loop();
+    })();
+
+    // Specular highlight tracking
     document.addEventListener('pointermove', (e) => {
       const btn = e.target.closest && e.target.closest('.lg-btn');
       if (!btn) return;
@@ -1135,7 +1076,7 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      try { tg.setHeaderColor('#0c1122'); tg.setBackgroundColor('#0c1122'); } catch (_) {}
+      try { tg.setHeaderColor('#0c1226'); tg.setBackgroundColor('#0c1226'); } catch (_) {}
     }
 
     function haptic(kind = 'light') {
@@ -1178,7 +1119,7 @@
     const personalRefLink = qp.get('ref_link') || '';
     const isDemoAdmin = qp.get('demo') === '1' || ['readtorah', 'vismen'].includes((user.username || '').toLowerCase());
 
-    const STORE_KEY = 'visman_app_v4_' + (user.id || 'guest');
+    const STORE_KEY = 'visman_app_v5_' + (user.id || 'guest');
     const state = Object.assign({
       refs: 0,
       invited: [],
@@ -1213,19 +1154,12 @@
       { id: 'nft', name: 'НФТ', anim: 'pepe_nft.json', sub: 'Рандомный', need: 100 }
     ];
 
-    const lottieCache = {};
     function mountLottie(el, path) {
       if (!el || !window.lottie) return;
       if (el.dataset.mounted === path) return;
       el.dataset.mounted = path;
       el.innerHTML = '';
-      window.lottie.loadAnimation({
-        container: el,
-        renderer: 'svg',
-        loop: true,
-        autoplay: true,
-        path: path
-      });
+      window.lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path });
     }
 
     let toastT = null;
@@ -1234,15 +1168,18 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastT);
-      toastT = setTimeout(() => el.classList.remove('show'), 2400);
+      toastT = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    function sendToBot(payload, closeAfter = true) {
-      // Reply Keyboard WebApp: initData is empty -> tg.sendData works natively
+    function closeNudge() {
+      document.getElementById('nudgeBanner').classList.add('hidden');
+    }
+
+    // FIXED iPhone openTelegramLink: do NOT call tg.close() prematurely!
+    function sendToBot(payload) {
       if (tg && !tg.initData && tg.sendData) {
         try { tg.sendData(JSON.stringify(payload)); return true; } catch (_) {}
       }
-      // Inline / Menu Button WebApp: Telegram ignores sendData -> use deep-link /start act_...
       const act = payload.action || 'refresh';
       let param = 'act_' + act;
       if (act === 'claim' && payload.reward_id) {
@@ -1262,18 +1199,16 @@
       if (tg && tg.openTelegramLink) {
         try {
           tg.openTelegramLink(deepUrl);
-          if (closeAfter && tg.close) setTimeout(() => { try { tg.close(); } catch (_) {} }, 120);
           return true;
         } catch (_) {}
       }
-      return false;
+      window.location.href = deepUrl;
+      return true;
     }
 
     function syncBot(action) {
       haptic('medium');
-      if (!sendToBot({ action }, true)) {
-        toast('Открой миниапп через @' + botUsername);
-      }
+      sendToBot({ action });
     }
 
     function openTg(url) {
@@ -1311,7 +1246,7 @@
       const t = document.getElementById('nav-tasks');
       [r, g, t].forEach(b => b.className = 'dock-tab');
       if (name === 'roulette') r.classList.add('active-blue');
-      if (name === 'gift') g.classList.add('active-gold');
+      if (name === 'gift') g.classList.add('active-red');
       if (name === 'tasks') t.classList.add('active-green');
       window.scrollTo(0, 0);
     }
@@ -1336,25 +1271,23 @@
       haptic('success');
       state.claimedRewards.push(id);
       save();
-      if (!sendToBot({ action: 'claim', reward_id: r.id, reward_name: r.name })) {
-        toast(`Заявка на «${r.name}» отправлена`);
-      }
+      sendToBot({ action: 'claim', reward_id: r.id, reward_name: r.name });
     }
 
-    // === LUXURY WHEEL ENGINE (REAL TGS LOTTIE ICONS ON SECTORS + WEIGHTED ODDS) ===
+    // === WHEEL ===
     const WHEELS = {
       bio: {
         title: 'БЕСПЛАТНОЕ КОЛЕСО УДАЧИ',
-        sub: 'За @VismanLudka в нике или описании (раз в 24ч)',
+        sub: 'За @VismanLudka в нике или описании (24ч)',
         btnCls: 'lg lg-btn lg-green btn-full',
         btnText: 'ВРАЩАТЬ БЕСПЛАТНО',
         segments: [
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#133a35', text: '#6df9b4', weight: 16 },
           { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#10172f', text: '#6e7b9c', weight: 38 },
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#16453c', text: '#6df9b4', weight: 16 },
-          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#141e3d', text: '#ffd55a', weight: 4 },
+          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#142347', text: '#7ecbff', weight: 4 },
           { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#10172f', text: '#6e7b9c', weight: 25.5 },
-          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#4d3a10', text: '#ffd55a', weight: 0.5 }
+          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#3b1529', text: '#ff7085', weight: 0.5 }
         ]
       },
       ludka: {
@@ -1366,10 +1299,10 @@
           { label: 'Ракета', full: '🚀 Ракета', anim: 'rocket.json', color: '#132d57', text: '#7ecbff', weight: 18 },
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#111a36', text: '#f5f7fc', weight: 22 },
           { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#163566', text: '#7ecbff', weight: 14 },
-          { label: '+1 спин', full: '+1 спин', anim: '', iconTxt: '↻1', color: '#142042', text: '#ffd55a', weight: 18 },
+          { label: '+1 спин', full: '+1 спин', anim: '', iconTxt: '↻1', color: '#142042', text: '#6dc9ff', weight: 18 },
           { label: 'Алмаз', full: '💎 Алмаз', anim: 'diamond.json', color: '#132d57', text: '#7ee6ff', weight: 8 },
           { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#10172f', text: '#6e7b9c', weight: 14 },
-          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#4d3a10', text: '#ffd55a', weight: 4 },
+          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#3b1529', text: '#ff7085', weight: 4 },
           { label: 'Ракета', full: '🚀 Ракета', anim: 'rocket.json', color: '#142042', text: '#f5f7fc', weight: 12 }
         ]
       },
@@ -1382,9 +1315,9 @@
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#2b1b52', text: '#d6b3ff', weight: 16 },
           { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#121730', text: '#6e7b9c', weight: 38 },
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#332061', text: '#d6b3ff', weight: 16 },
-          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#191b3b', text: '#ffd55a', weight: 4 },
+          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#19224a', text: '#7ecbff', weight: 4 },
           { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#121730', text: '#6e7b9c', weight: 25.5 },
-          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#4d3a10', text: '#ffd55a', weight: 0.5 }
+          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#3b1529', text: '#ff7085', weight: 0.5 }
         ]
       }
     };
@@ -1400,7 +1333,7 @@
       let html = '';
       for (let i = 0; i < 16; i++) {
         const deg = i * (360 / 16);
-        html += `<span class="wheel-stud" style="transform: rotate(${deg}deg) translateY(-138.5px);"></span>`;
+        html += `<span class="wheel-stud" style="transform: rotate(${deg}deg) translateY(-140.5px);"></span>`;
       }
       box.innerHTML = html;
     }
@@ -1415,7 +1348,6 @@
       disk.style.transition = 'none';
       disk.style.transform = `rotate(${wheelDeg}deg)`;
 
-      // Crisp SVG wedges with thin gold/glass dividers
       let paths = '';
       for (let i = 0; i < n; i++) {
         const a0 = (i * sliceDeg - 90) * Math.PI / 180;
@@ -1424,7 +1356,7 @@
         const y0 = 100 + 100 * Math.sin(a0);
         const x1 = 100 + 100 * Math.cos(a1);
         const y1 = 100 + 100 * Math.sin(a1);
-        paths += `<path d="M100,100 L${x0.toFixed(2)},${y0.toFixed(2)} A100,100 0 0,1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${segs[i].color}" stroke="rgba(255,255,255,0.14)" stroke-width="0.9"/>`;
+        paths += `<path d="M100,100 L${x0.toFixed(2)},${y0.toFixed(2)} A100,100 0 0,1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${segs[i].color}" stroke="rgba(255,255,255,0.16)" stroke-width="0.9"/>`;
       }
       let sectorsHtml = `<svg class="wheel-svg-bg" viewBox="0 0 200 200">${paths}</svg>`;
       for (let i = 0; i < n; i++) {
@@ -1440,15 +1372,10 @@
         `;
       }
       disk.innerHTML = sectorsHtml;
-
-      // Mount real animated Telegram Lotties right on the wheel sectors!
       for (let i = 0; i < n; i++) {
-        if (segs[i].anim) {
-          mountLottie(document.getElementById('wico-' + i), segs[i].anim);
-        }
+        if (segs[i].anim) mountLottie(document.getElementById('wico-' + i), segs[i].anim);
       }
 
-      // Build clean prize chips strip
       const seen = new Set();
       document.getElementById('prizesStrip').innerHTML = segs
         .filter(s => s.label !== 'Пусто' && !seen.has(s.full) && seen.add(s.full))
@@ -1466,11 +1393,7 @@
       return 0;
     }
 
-    function bioReadyLeftSec() {
-      const now = Math.floor(Date.now() / 1000);
-      return Math.max(0, (state.bioNextAt || 0) - now);
-    }
-
+    function bioReadyLeftSec() { return Math.max(0, (state.bioNextAt || 0) - Math.floor(Date.now() / 1000)); }
     function fmtCooldown(sec) {
       const h = Math.floor(sec / 3600);
       const m = Math.floor((sec % 3600) / 60);
@@ -1480,7 +1403,7 @@
     function showWheelWarn(msg, showCheckBtn = false) {
       const w = document.getElementById('wheelWarn');
       w.innerHTML = msg + (showCheckBtn
-        ? '<div style="margin-top:8px;"><button class="lg lg-btn lg-green" style="width:100%;padding:10px;border-radius:11px;font-weight:700;font-size:13px;" onclick="syncBot(\'check_bio\')">🔄 Проверить ник / описание сейчас</button></div>'
+        ? '<div style="margin-top:9px;"><button class="lg lg-btn lg-green" style="width:100%;padding:11px;border-radius:12px;font-weight:800;font-size:13.5px;" onclick="syncBot(\'check_bio\')">🔄 Проверить ник / описание сейчас</button></div>'
         : '');
       w.classList.add('show');
     }
@@ -1501,10 +1424,7 @@
       document.getElementById('wheelModal').classList.add('open');
     }
 
-    function closeWheel() {
-      if (spinning) return;
-      document.getElementById('wheelModal').classList.remove('open');
-    }
+    function closeWheel() { if (!spinning) document.getElementById('wheelModal').classList.remove('open'); }
 
     function runSpin() {
       if (spinning) return;
@@ -1514,7 +1434,7 @@
           if (!state.bioOk) {
             haptic('error');
             if (state.holdLeft > 0) {
-              showWheelWarn(`⏳ Тег @VismanLudka засчитан! Нужно продержать его ещё ${fmtCooldown(state.holdLeft)} (если снять раньше — таймер сбросится).`, true);
+              showWheelWarn(`⏳ Тег @VismanLudka найден! Осталось продержать ещё ${fmtCooldown(state.holdLeft)} (при снятии таймер сбросится).`, true);
             } else {
               showWheelWarn('Добавь @VismanLudka в ник или описание профиля, нажми «Проверить» и продержи 24 часа.', true);
             }
@@ -1529,7 +1449,7 @@
         } else if (activeWheel === 'ludka') {
           if (state.ludkaSpins <= 0) {
             haptic('error');
-            showWheelWarn('Нет доступных спинов за лудку — крути в @VismanLudka, чтобы получить вращения.');
+            showWheelWarn('Нет доступных спинов за лудку — крути в @VismanLudka.');
             return;
           }
         } else if (activeWheel === 'quest') {
@@ -1559,9 +1479,7 @@
 
       const disk = document.getElementById('wheelDisk');
       disk.style.transition = 'transform 4.4s cubic-bezier(0.14, 0.86, 0.18, 1)';
-      requestAnimationFrame(() => {
-        disk.style.transform = `rotate(${wheelDeg}deg)`;
-      });
+      requestAnimationFrame(() => { disk.style.transform = `rotate(${wheelDeg}deg)`; });
 
       setTimeout(() => {
         spinning = false;
@@ -1569,12 +1487,13 @@
         const win = segs[winIdx];
         const prize = win.full;
 
-        if (activeWheel === 'bio') state.bioNextAt = Math.floor(Date.now() / 1000) + 86400;
-        if (activeWheel === 'ludka') state.ludkaSpins = Math.max(0, state.ludkaSpins - 1);
-        if (activeWheel === 'quest') state.questPts = Math.max(0, state.questPts - 100);
-
+        if (!isDemoAdmin) {
+          if (activeWheel === 'bio') state.bioNextAt = Math.floor(Date.now() / 1000) + 86400;
+          if (activeWheel === 'ludka') state.ludkaSpins = Math.max(0, state.ludkaSpins - 1);
+          if (activeWheel === 'quest') state.questPts = Math.max(0, state.questPts - 100);
+        }
         if (prize.includes('+1 спин')) state.ludkaSpins += 1;
-        else if (prize.includes('+50 баллов')) state.questPts += 50;
+        else if (prize.includes('+50')) state.questPts += 50;
         else if (!prize.includes('Пусто')) state.wins.unshift(prize);
 
         save();
@@ -1592,7 +1511,7 @@
         resBox.classList.add('show');
         haptic(prize.includes('Пусто') ? 'light' : 'success');
         if (!isDemoAdmin) {
-          sendToBot({ action: 'spin', wheel: activeWheel, prize }, false);
+          sendToBot({ action: 'spin', wheel: activeWheel, prize });
         }
       }, 4500);
     }
@@ -1601,10 +1520,22 @@
     function closeProfile() { document.getElementById('profileModal').classList.remove('open'); }
 
     function render() {
-      // Mount animated Plush Pepe Lotties on Roulette buttons
-      mountLottie(document.getElementById('pepeGreen'), 'pepe_green.json');
-      mountLottie(document.getElementById('pepeBlue'), 'pepe_blue.json');
-      mountLottie(document.getElementById('pepePurple'), 'pepe_purple.json');
+      // Mount Golden Bear Splash + 3 Animated Toy Bears on Wheel buttons!
+      mountLottie(document.getElementById('splashBear'), 'bear_gold.json');
+      mountLottie(document.getElementById('bearGreen'), 'bear_green.json');
+      mountLottie(document.getElementById('bearBlue'), 'bear_blue.json');
+      mountLottie(document.getElementById('bearPurple'), 'bear_purple.json');
+
+      // Personalized reminder banner on entry
+      const nudgeEl = document.getElementById('nudgeText');
+      const leftBio = bioReadyLeftSec();
+      if (state.bioOk && leftBio === 0) {
+        nudgeEl.innerHTML = '🎉 <b>Бесплатное колесо открыто!</b> Забирай свой спин прямо сейчас.';
+      } else if (state.refs < 5) {
+        nudgeEl.innerHTML = `❄️ До подарка <b>Сердечко</b> осталось всего <b>${5 - state.refs}</b> друзей — зови в @VismanLudka!`;
+      } else if (state.questPts >= 100) {
+        nudgeEl.innerHTML = '🔥 У тебя хватает баллов на <b>Квестовое колесо</b> — крути прямо сейчас!';
+      }
 
       // Real Telegram Profile
       const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Пользователь';
@@ -1623,23 +1554,20 @@
       document.getElementById('pRefs').textContent = `${state.refs} 👥`;
       document.getElementById('pPts').textContent = state.questPts;
       document.getElementById('pSpins').textContent = state.ludkaSpins;
-      document.getElementById('pBio').textContent = state.bioOk ? 'Есть ✓' : 'Нет';
+      document.getElementById('pBio').textContent = state.bioOk ? 'Есть ✓' : (state.holdLeft > 0 ? fmtCooldown(state.holdLeft) : 'Нет');
 
-      // Wheel pills
-      const left = bioReadyLeftSec();
+      // Pills
       const bioPill = document.getElementById('bioStatusPill');
       bioPill.textContent = state.bioOk
-        ? (left > 0 ? `Через ${fmtCooldown(left)}` : 'Доступно ✓')
+        ? (leftBio > 0 ? `Через ${fmtCooldown(leftBio)}` : 'Доступно ✓')
         : (state.holdLeft > 0 ? `Держать ${fmtCooldown(state.holdLeft)}` : 'Нужно 24ч');
       document.getElementById('ludkaSpinsPill').textContent = `${state.ludkaSpins} спинов`;
       document.getElementById('questPtsPill').textContent = `${state.questPts} баллов`;
       document.getElementById('ptsBig').textContent = state.questPts;
 
-      // Quest ref bar
       document.getElementById('qRefProg').textContent = `${Math.min(1, state.refs)} / 1`;
       document.getElementById('qRefBar').style.width = (state.refs >= 1 ? 100 : 0) + '%';
 
-      // Gift progress
       const next = REWARDS.find(r => state.refs < r.need) || REWARDS[REWARDS.length - 1];
       const pct = Math.min(100, Math.round((state.refs / next.need) * 100));
       const rem = Math.max(0, next.need - state.refs);
@@ -1647,9 +1575,7 @@
       document.getElementById('refCount2').textContent = state.refs;
       document.getElementById('refBar').style.width = pct + '%';
       document.getElementById('refRatio').textContent = `${state.refs} / ${next.need}`;
-      document.getElementById('refNext').innerHTML = rem > 0
-        ? `Дальше: <b>${next.name}</b> — ещё <b>${rem}</b>`
-        : 'Все награды открыты';
+      document.getElementById('refNext').innerHTML = rem > 0 ? `Дальше: <b>${next.name}</b> — ещё <b>${rem}</b>` : 'Все награды открыты';
 
       document.getElementById('stRefs').textContent = state.refs;
       document.getElementById('stPts').textContent = state.questPts;
@@ -1660,7 +1586,6 @@
         ? state.invited.map((u, i) => `${i + 1}. <b>${u}</b>`).join('<br>')
         : 'Пока нет приглашённых. Отправь личную ссылку друзьям во вкладке «Задание».';
 
-      // Rewards list with real animated Telegram gifts (.json Lottie)
       const rWrap = document.getElementById('rewardsList');
       if (!rWrap.dataset.built) {
         rWrap.dataset.built = '1';
@@ -1687,7 +1612,7 @@
         const claimed = state.claimedRewards.includes(r.id);
         row.className = `reward-item ${isCurrent ? 'current' : ''} ${claimed ? 'done' : ''}`;
         if (claimed) tagEl.innerHTML = `<span class="reward-tag claimed">Получено ✓</span>`;
-        else if (unlocked) tagEl.innerHTML = `<button class="lg lg-btn lg-gold reward-tag" onclick="claimReward('${r.id}')">Забрать</button>`;
+        else if (unlocked) tagEl.innerHTML = `<button class="lg lg-btn lg-blue reward-tag" onclick="claimReward('${r.id}')">Забрать</button>`;
         else if (isCurrent) tagEl.innerHTML = `<span class="reward-tag">${state.refs} / ${r.need}</span>`;
         else tagEl.innerHTML = `<span class="reward-tag">${r.need} друзей</span>`;
       });
@@ -1705,6 +1630,9 @@
     render();
     window.addEventListener('load', () => {
       render();
+      setTimeout(() => {
+        document.getElementById('splash').classList.add('hide');
+      }, 1350);
     });
   </script>
 </body>
