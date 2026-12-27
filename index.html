@@ -745,13 +745,22 @@
     }
 
     .toast {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-80px);
-      background: rgba(24, 32, 58, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.18); color: var(--text);
-      padding: 10px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
-      z-index: 120; transition: transform 0.22s ease; white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-120px);
+      background: rgba(24, 32, 58, 0.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.22); color: var(--text);
+      padding: 12px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
+      z-index: 200; transition: transform 0.22s ease;
+      width: min(92vw, 380px); text-align: center; line-height: 1.38;
+      white-space: normal; word-break: break-word;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
+    .wheel-warn {
+      display: none; margin-top: 10px; padding: 10px 12px; border-radius: 13px;
+      background: rgba(248, 198, 53, 0.14); border: 1px solid rgba(248, 198, 53, 0.4);
+      color: #ffe285; font-size: 13px; font-weight: 600; line-height: 1.4; text-align: center;
+    }
+    .wheel-warn.show { display: block; }
   </style>
 </head>
 <body>
@@ -1082,6 +1091,7 @@
       </div>
       <div class="prizes-strip" id="prizesStrip"></div>
       <button class="lg lg-btn lg-gold btn-full" id="spinBtn" onclick="runSpin()">Вращать</button>
+      <div class="wheel-warn" id="wheelWarn"></div>
       <div class="wheel-res" id="wheelRes">
         <div class="wheel-res-anim" id="wheelResAnim"></div>
         <span id="wheelResText"></span>
@@ -1166,6 +1176,7 @@
     const user = resolveTelegramUser();
     const botUsername = qp.get('bot') || 'VismanLudkaBot';
     const personalRefLink = qp.get('ref_link') || '';
+    const isDemoAdmin = qp.get('demo') === '1';
 
     const STORE_KEY = 'visman_app_v4_' + (user.id || 'guest');
     const state = Object.assign({
@@ -1224,17 +1235,42 @@
       toastT = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
-    function sendToBot(payload) {
-      if (tg && tg.sendData) {
+    function sendToBot(payload, closeAfter = true) {
+      // Reply Keyboard WebApp: initData is empty -> tg.sendData works natively
+      if (tg && !tg.initData && tg.sendData) {
         try { tg.sendData(JSON.stringify(payload)); return true; } catch (_) {}
+      }
+      // Inline / Menu Button WebApp: Telegram ignores sendData -> use deep-link /start act_...
+      const act = payload.action || 'refresh';
+      let param = 'act_' + act;
+      if (act === 'claim' && payload.reward_id) {
+        param = 'act_claim_' + payload.reward_id;
+      } else if (act === 'spin' && payload.wheel) {
+        const slug = (payload.prize || 'empty').includes('НФТ') ? 'nft'
+          : (payload.prize || '').includes('Алмаз') ? 'diamond'
+          : (payload.prize || '').includes('Торт') ? 'cake'
+          : (payload.prize || '').includes('Ракета') ? 'rocket'
+          : (payload.prize || '').includes('Сердечко') ? 'heart'
+          : (payload.prize || '').includes('+1 спин') ? 'spin1'
+          : (payload.prize || '').includes('+50') ? 'pts50'
+          : 'empty';
+        param = `act_spin_${payload.wheel}_${slug}`;
+      }
+      const deepUrl = `https://t.me/${botUsername}?start=${encodeURIComponent(param)}`;
+      if (tg && tg.openTelegramLink) {
+        try {
+          tg.openTelegramLink(deepUrl);
+          if (closeAfter && tg.close) setTimeout(() => { try { tg.close(); } catch (_) {} }, 120);
+          return true;
+        } catch (_) {}
       }
       return false;
     }
 
     function syncBot(action) {
       haptic('medium');
-      if (!sendToBot({ action })) {
-        toast('Открой миниапп через кнопку в @' + botUsername);
+      if (!sendToBot({ action }, true)) {
+        toast('Открой миниапп через @' + botUsername);
       }
     }
 
@@ -1439,17 +1475,24 @@
       return h > 0 ? `${h}ч ${m}м` : `${Math.max(1, m)}м`;
     }
 
+    function showWheelWarn(msg) {
+      const w = document.getElementById('wheelWarn');
+      w.textContent = msg;
+      w.classList.add('show');
+    }
+
     function openWheel(key) {
       haptic('medium');
       activeWheel = key;
       const cfg = WHEELS[key];
       document.getElementById('wTitle').textContent = cfg.title;
-      document.getElementById('wSub').textContent = cfg.sub;
+      document.getElementById('wSub').textContent = isDemoAdmin ? (cfg.sub + ' · DEMO') : cfg.sub;
       const btn = document.getElementById('spinBtn');
       btn.className = cfg.btnCls;
       btn.disabled = false;
       btn.textContent = cfg.btnText;
       document.getElementById('wheelRes').classList.remove('show');
+      document.getElementById('wheelWarn').classList.remove('show');
       buildWheelDOM(key);
       document.getElementById('wheelModal').classList.add('open');
     }
@@ -1461,29 +1504,32 @@
 
     function runSpin() {
       if (spinning) return;
-      if (activeWheel === 'bio') {
-        if (!state.bioOk) {
-          haptic('error');
-          toast('Добавь @VismanLudka в ник/био и нажми «Проверить» в Заданиях');
-          return;
-        }
-        const left = bioReadyLeftSec();
-        if (left > 0) {
-          haptic('error');
-          toast(`Доступно через ${fmtCooldown(left)}`);
-          return;
-        }
-      } else if (activeWheel === 'ludka') {
-        if (state.ludkaSpins <= 0) {
-          haptic('error');
-          toast('Нет спинов за лудку — крути в @VismanLudka');
-          return;
-        }
-      } else if (activeWheel === 'quest') {
-        if (state.questPts < 100) {
-          haptic('error');
-          toast('Нужно 100 баллов — выполни задания!');
-          return;
+      document.getElementById('wheelWarn').classList.remove('show');
+      if (!isDemoAdmin) {
+        if (activeWheel === 'bio') {
+          if (!state.bioOk) {
+            haptic('error');
+            showWheelWarn('Добавь @VismanLudka в ник или описание профиля, затем нажми «Проверить» во вкладке «Задания».');
+            return;
+          }
+          const left = bioReadyLeftSec();
+          if (left > 0) {
+            haptic('error');
+            showWheelWarn(`Бесплатное вращение будет доступно через ${fmtCooldown(left)}.`);
+            return;
+          }
+        } else if (activeWheel === 'ludka') {
+          if (state.ludkaSpins <= 0) {
+            haptic('error');
+            showWheelWarn('Нет доступных спинов за лудку — крути в @VismanLudka, чтобы получить вращения.');
+            return;
+          }
+        } else if (activeWheel === 'quest') {
+          if (state.questPts < 100) {
+            haptic('error');
+            showWheelWarn(`Нужно 100 баллов для вращения (сейчас: ${state.questPts}). Выполни задания во вкладке «Задания».`);
+            return;
+          }
         }
       }
 
@@ -1537,7 +1583,9 @@
         resTxt.textContent = prize.includes('Пусто') ? 'Не повезло, попробуй ещё раз' : `Выпало: ${prize}!`;
         resBox.classList.add('show');
         haptic(prize.includes('Пусто') ? 'light' : 'success');
-        sendToBot({ action: 'spin', wheel: activeWheel, prize });
+        if (!isDemoAdmin) {
+          sendToBot({ action: 'spin', wheel: activeWheel, prize }, false);
+        }
       }, 4500);
     }
 
