@@ -78,7 +78,6 @@
     .splash-bear {
       width: 168px;
       height: 168px;
-      filter: brightness(1.08) drop-shadow(0 14px 36px rgba(255, 210, 75, 0.42));
       animation: splashFloat 2s ease-in-out infinite;
     }
     @keyframes splashFloat {
@@ -196,13 +195,15 @@
       padding-left: 2px;
     }
 
-    /* === APPLE LIQUID GLASS (BRIGHT & iOS SAFE) === */
+    /* === APPLE LIQUID GLASS (GPU-FAST, 60FPS iOS/ANDROID SAFE) === */
     .lg {
       position: relative;
       overflow: hidden;
-      backdrop-filter: blur(18px) saturate(190%);
-      -webkit-backdrop-filter: blur(18px) saturate(190%);
-      transition: transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.18s ease, background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.16s ease, background 0.3s ease;
+    }
+    .dock-tabs, .dock-avatar {
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
     }
     .lg-btn {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
@@ -504,7 +505,7 @@
       width: 88px;
       height: 88px;
       pointer-events: none;
-      filter: brightness(1.08) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.42));
+      contain: layout style paint;
     }
 
     /* === CARDS & GIFT TAB === */
@@ -955,23 +956,24 @@
       position: absolute; left: 50%; top: 50%; width: 6.5px; height: 6.5px; margin: -3.25px; border-radius: 50%;
       background: #7cdbff; box-shadow: 0 0 9px rgba(69, 204, 255, 0.95);
     }
-    .wheel-disk { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.52); will-change: transform; }
-    .wheel-svg-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .wheel-sector-item {
-      position: absolute; left: 50%; top: 50%; width: 74px; height: 126px; margin-left: -37px; margin-top: -126px;
-      transform-origin: 50% 126px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 12px; pointer-events: none;
+    .wheel-disk {
+      position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      contain: strict;
     }
-    .wheel-sector-ico { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
-    .wheel-sector-ico-text { font-size: 18px; font-weight: 900; line-height: 1; text-align: center; }
-    .wheel-sector-lbl { margin-top: 3px; font-size: 11.5px; font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+    .wheel-canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
     .wheel-hub {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; border-radius: 50%;
-      background: linear-gradient(180deg, rgba(48, 58, 86, 0.96), rgba(20, 24, 36, 0.99));
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%;
+      background: linear-gradient(180deg, #323c59, #151926);
       border: 2px solid rgba(94, 212, 255, 0.9);
-      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.44), 0 6px 18px rgba(0, 0, 0, 0.62);
-      display: flex; align-items: center; justify-content: center; font-size: 21px; color: var(--sky); z-index: 4; pointer-events: none;
+      box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.4), 0 4px 12px rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--sky); z-index: 4; pointer-events: none;
     }
-    .wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 30px; height: 32px; z-index: 6; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.62)); pointer-events: none; }
+    .wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 30px; height: 32px; z-index: 6; pointer-events: none; }
     .wheel-res {
       display: none; margin-top: 12px; padding: 13px 15px; border-radius: 17px;
       background: rgba(62, 242, 158, 0.16); border: 1.5px solid rgba(62, 242, 158, 0.45);
@@ -1408,30 +1410,34 @@
   </div>
 
   <script>
-    // Bright crisp falling snowflakes
+    // Lightweight throttled snowflakes (~28fps, paused during wheel spin)
+    let snowPaused = false;
     (function initSnow() {
       const c = document.getElementById('snowCanvas');
       const ctx = c.getContext('2d');
-      let w, h, flakes = [];
+      let w, h, flakes = [], lastTs = 0;
       function resize() {
         w = c.width = window.innerWidth;
         h = c.height = window.innerHeight;
-        flakes = Array.from({ length: 52 }, () => ({
+        flakes = Array.from({ length: 26 }, () => ({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: 1.6 + Math.random() * 2.8,
-          vy: 0.42 + Math.random() * 0.85,
-          vx: (Math.random() - 0.5) * 0.45,
-          a: 0.35 + Math.random() * 0.52,
+          r: 1.5 + Math.random() * 2.4,
+          vy: 0.75 + Math.random() * 1.15,
+          vx: (Math.random() - 0.5) * 0.5,
+          a: 0.35 + Math.random() * 0.48,
           phase: Math.random() * Math.PI * 2
         }));
       }
-      function loop() {
+      function loop(ts) {
+        requestAnimationFrame(loop);
+        if (snowPaused || (ts - lastTs) < 34) return;
+        lastTs = ts;
         ctx.clearRect(0, 0, w, h);
         for (const f of flakes) {
           f.y += f.vy;
-          f.phase += 0.015;
-          f.x += f.vx + Math.sin(f.phase) * 0.32;
+          f.phase += 0.03;
+          f.x += f.vx + Math.sin(f.phase) * 0.35;
           if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
           if (f.x < -8) f.x = w + 8;
           if (f.x > w + 8) f.x = -8;
@@ -1440,11 +1446,10 @@
           ctx.fillStyle = `rgba(235, 246, 255, ${f.a})`;
           ctx.fill();
         }
-        requestAnimationFrame(loop);
       }
       resize();
       window.addEventListener('resize', resize);
-      loop();
+      requestAnimationFrame(loop);
     })();
 
     // Specular highlight tracking
@@ -1551,7 +1556,8 @@
     ];
 
     const lottieMap = new WeakMap();
-    function mountLottie(el, path) {
+    const lottieRegistry = [];
+    function mountLottie(el, path, group = 'global') {
       if (!el || !window.lottie) return;
       if (el.dataset.mounted === path) {
         const inst = lottieMap.get(el);
@@ -1561,17 +1567,51 @@
       el.dataset.mounted = path;
       const host = document.createElement('div');
       host.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;';
-      const inst = window.lottie.loadAnimation({ container: host, renderer: 'svg', loop: true, autoplay: true, path });
+      const inst = window.lottie.loadAnimation({
+        container: host,
+        renderer: 'canvas',
+        loop: true,
+        autoplay: true,
+        path,
+        rendererSettings: {
+          dpr: Math.min(window.devicePixelRatio || 1, 2),
+          clearCanvas: true,
+          preserveAspectRatio: 'xMidYMid meet'
+        }
+      });
       lottieMap.set(el, inst);
+      lottieRegistry.push({ el, inst, group });
       inst.addEventListener('DOMLoaded', () => {
         el.innerHTML = '';
         el.appendChild(host);
         try { inst.resize(); } catch (_) {}
+        syncLottiePlayback();
       });
     }
 
+    let currentTabName = 'roulette';
+    function syncLottiePlayback() {
+      for (const item of lottieRegistry) {
+        try {
+          if (item.group === 'splash') continue;
+          const active = item.group === currentTabName || item.group === 'always';
+          if (active && !spinning) item.inst.play();
+          else item.inst.pause();
+        } catch (_) {}
+      }
+    }
+
+    function destroySplashLottie() {
+      for (let i = lottieRegistry.length - 1; i >= 0; i--) {
+        if (lottieRegistry[i].group === 'splash') {
+          try { lottieRegistry[i].inst.destroy(); } catch (_) {}
+          lottieRegistry.splice(i, 1);
+        }
+      }
+    }
+
     function mountRewardLotties() {
-      REWARDS.forEach(r => mountLottie(document.getElementById('anim-' + r.id), r.anim));
+      REWARDS.forEach(r => mountLottie(document.getElementById('anim-' + r.id), r.anim, 'gift'));
     }
 
     let toastT = null;
@@ -1807,6 +1847,7 @@
     function switchTab(name) {
       if (spinning) return;
       haptic('light');
+      currentTabName = name;
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
       const r = document.getElementById('nav-roulette');
@@ -1830,6 +1871,7 @@
           else tg.BackButton.hide();
         } catch (_) {}
       }
+      syncLottiePlayback();
       window.scrollTo(0, 0);
     }
 
@@ -1927,37 +1969,65 @@
       const cfg = WHEELS[key];
       const segs = cfg.segments;
       const n = segs.length;
-      const sliceDeg = 360 / n;
+      const sliceRad = (Math.PI * 2) / n;
       const disk = document.getElementById('wheelDisk');
       disk.style.transition = 'none';
-      disk.style.transform = `rotate(${wheelDeg}deg)`;
+      disk.style.transform = `translate3d(0,0,0) rotate(${wheelDeg}deg)`;
 
-      let paths = '';
-      for (let i = 0; i < n; i++) {
-        const a0 = (i * sliceDeg - 90) * Math.PI / 180;
-        const a1 = ((i + 1) * sliceDeg - 90) * Math.PI / 180;
-        const x0 = 100 + 100 * Math.cos(a0);
-        const y0 = 100 + 100 * Math.sin(a0);
-        const x1 = 100 + 100 * Math.cos(a1);
-        const y1 = 100 + 100 * Math.sin(a1);
-        paths += `<path d="M100,100 L${x0.toFixed(2)},${y0.toFixed(2)} A100,100 0 0,1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${segs[i].color}" stroke="rgba(255,255,255,0.20)" stroke-width="0.9"/>`;
+      // Render entire wheel onto ONE crisp Retina canvas for buttery 60-120fps GPU rotation!
+      let cv = disk.querySelector('canvas');
+      if (!cv) {
+        cv = document.createElement('canvas');
+        cv.className = 'wheel-canvas';
+        disk.innerHTML = '';
+        disk.appendChild(cv);
       }
-      let sectorsHtml = `<svg class="wheel-svg-bg" viewBox="0 0 200 200">${paths}</svg>`;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = 286;
+      cv.width = size * dpr;
+      cv.height = size * dpr;
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cx = size / 2, cy = size / 2, R = size / 2;
+      ctx.clearRect(0, 0, size, size);
+
       for (let i = 0; i < n; i++) {
-        const midDeg = i * sliceDeg + sliceDeg / 2;
-        const icoHtml = segs[i].anim
-          ? `<div class="wheel-sector-ico" id="wico-${i}"></div>`
-          : `<div class="wheel-sector-ico wheel-sector-ico-text" style="color:${segs[i].text};">${segs[i].iconTxt || ''}</div>`;
-        sectorsHtml += `
-          <div class="wheel-sector-item" style="transform: rotate(${midDeg}deg);">
-            ${icoHtml}
-            <div class="wheel-sector-lbl" style="color:${segs[i].text};">${segs[i].label}</div>
-          </div>
-        `;
-      }
-      disk.innerHTML = sectorsHtml;
-      for (let i = 0; i < n; i++) {
-        if (segs[i].anim) mountLottie(document.getElementById('wico-' + i), segs[i].anim);
+        const a0 = i * sliceRad - Math.PI / 2;
+        const a1 = (i + 1) * sliceRad - Math.PI / 2;
+        const mid = (a0 + a1) / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = segs[i].color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Draw crisp icon + label along sector radius
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(mid + Math.PI / 2);
+        const ico = segs[i].iconTxt || (
+          segs[i].label === 'Сердечко' ? '💝'
+          : segs[i].label === 'Торт' ? '🎂'
+          : segs[i].label === 'Ракета' ? '🚀'
+          : segs[i].label === 'Алмаз' ? '💎'
+          : segs[i].label === 'НФТ' ? '🐸'
+          : '🎁'
+        );
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = segs[i].text;
+        ctx.font = segs[i].iconTxt ? '900 22px -apple-system, BlinkMacSystemFont, sans-serif' : '28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+        ctx.fillText(ico, 0, -R * 0.67);
+
+        ctx.font = '800 12px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillStyle = segs[i].text;
+        ctx.fillText(segs[i].label, 0, -R * 0.43);
+        ctx.restore();
       }
 
       const seen = new Set();
@@ -2073,6 +2143,8 @@
       }
 
       spinning = true;
+      snowPaused = true;
+      syncLottiePlayback();
       haptic('heavy');
       const btn = document.getElementById('spinBtn');
       btn.disabled = true;
@@ -2089,11 +2161,13 @@
       wheelDeg = wheelDeg + spins + delta + jitter;
 
       const disk = document.getElementById('wheelDisk');
-      disk.style.transition = 'transform 4.4s cubic-bezier(0.14, 0.86, 0.18, 1)';
-      requestAnimationFrame(() => { disk.style.transform = `rotate(${wheelDeg}deg)`; });
+      disk.style.transition = 'transform 4.2s cubic-bezier(0.14, 0.86, 0.18, 1)';
+      requestAnimationFrame(() => { disk.style.transform = `translate3d(0,0,0) rotate(${wheelDeg}deg)`; });
 
       setTimeout(() => {
         spinning = false;
+        snowPaused = false;
+        syncLottiePlayback();
         btn.disabled = false;
         const win = segs[winIdx];
         const prize = win.full;
@@ -2114,7 +2188,7 @@
         if (win.anim) {
           resAnim.style.display = 'block';
           resAnim.dataset.mounted = '';
-          mountLottie(resAnim, win.anim);
+          mountLottie(resAnim, win.anim, 'wheel');
         } else {
           resAnim.style.display = 'none';
         }
@@ -2127,18 +2201,20 @@
         if (!isDemoAdmin) {
           sendToBot({ action: 'spin', wheel: activeWheel, prize });
         }
-      }, 4500);
+      }, 4300);
     }
 
     function openProfile() { haptic('light'); document.getElementById('profileModal').classList.add('open'); }
     function closeProfile() { document.getElementById('profileModal').classList.remove('open'); }
 
     function render() {
-      // Mount Golden Bear Splash + 3 Animated Toy Bears on Wheel buttons
-      mountLottie(document.getElementById('splashBear'), 'bear_gold.json');
-      mountLottie(document.getElementById('bearGreen'), 'bear_green.json');
-      mountLottie(document.getElementById('bearBlue'), 'bear_blue.json');
-      mountLottie(document.getElementById('bearPurple'), 'bear_purple.json');
+      // Mount Golden Bear Splash + 3 Animated Toy Bears on Wheel buttons (canvas renderer + tab-scoped)
+      if (!document.getElementById('splash').classList.contains('hide')) {
+        mountLottie(document.getElementById('splashBear'), 'bear_gold.json', 'splash');
+      }
+      mountLottie(document.getElementById('bearGreen'), 'bear_green.json', 'roulette');
+      mountLottie(document.getElementById('bearBlue'), 'bear_blue.json', 'roulette');
+      mountLottie(document.getElementById('bearPurple'), 'bear_purple.json', 'roulette');
 
       // Show personal channel invite link box when available
       const linkBox = document.getElementById('myLinkBox');
@@ -2258,6 +2334,7 @@
       }
       setTimeout(() => {
         document.getElementById('splash').classList.add('hide');
+        setTimeout(destroySplashLottie, 550);
         const checkAct = qp.get('check_act') || '';
         const checkRes = qp.get('check_res') || '';
         const rPts = parseInt(qp.get('reward_pts') || '0', 10);
