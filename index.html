@@ -979,6 +979,10 @@
           </div>
         </div>
         <div class="card" style="padding: 13px;">
+          <div class="copy-dashed" id="myLinkBox" style="display:none; margin-bottom:10px;" onclick="copyRefLink()">
+            <div class="val" id="myLinkVal" style="font-size:14.5px; word-break:break-all;"></div>
+            <div class="hint">Личная ссылка в канал @VismanLudka · нажми, чтобы скопировать</div>
+          </div>
           <button class="lg lg-btn lg-sky btn-full" onclick="copyRefLink()">
             Получить мою ссылку в канал
           </button>
@@ -1592,12 +1596,19 @@
 
     function copyRefLink() {
       haptic('medium');
-      const refUrl = personalRefLink || `https://t.me/${botUsername}?start=ref_${user.id || 0}`;
-      if (navigator.clipboard) navigator.clipboard.writeText(refUrl).catch(() => {});
-      toast(personalRefLink ? 'Личная ссылка в канал @VismanLudka скопирована!' : 'Личная ссылка скопирована!');
+      if (!personalRefLink) {
+        if (tg && tg.initData) {
+          sendToBot({ action: 'get_link' });
+          return;
+        }
+        toast('Открой мини-апп через бота @' + botUsername + ', чтобы получить личную ссылку в канал');
+        return;
+      }
+      if (navigator.clipboard) navigator.clipboard.writeText(personalRefLink).catch(() => {});
+      showRewardToast('', '', 'Ссылка в канал скопирована', false);
       if (tg && tg.openTelegramLink) {
         try {
-          tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(refUrl)}&text=${encodeURIComponent('Залетай в канал @VismanLudka — подарки и NFT!')}`);
+          tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(personalRefLink)}&text=${encodeURIComponent('Залетай в канал @VismanLudka — подарки и NFT!')}`);
         } catch (_) {}
       }
     }
@@ -1898,6 +1909,14 @@
       mountLottie(document.getElementById('bearGreen'), 'bear_green.json');
       mountLottie(document.getElementById('bearBlue'), 'bear_blue.json');
       mountLottie(document.getElementById('bearPurple'), 'bear_purple.json');
+
+      // Show personal channel invite link box when available
+      const linkBox = document.getElementById('myLinkBox');
+      const linkVal = document.getElementById('myLinkVal');
+      if (linkBox && linkVal && personalRefLink) {
+        linkVal.textContent = personalRefLink;
+        linkBox.style.display = 'block';
+      }
 
       // Personalized reminder banner on entry
       const nudgeEl = document.getElementById('nudgeText');
