@@ -146,10 +146,12 @@
         transform 0.44s cubic-bezier(0.22, 1.24, 0.36, 1),
         opacity 0.26s ease;
       pointer-events: none;
+      cursor: pointer;
     }
     .reward-toast.show {
       transform: translateX(-50%) translateY(0) scale(1);
       opacity: 1;
+      pointer-events: auto;
     }
     .rt-ico {
       width: 24px;
@@ -365,35 +367,73 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
     }
 
-    /* Reminder Banner (sleek minimal glass strip) */
+    /* Clickable Top Notification Slider (Tasks / Cases / Channel Gifts) */
     .nudge-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: linear-gradient(135deg, rgba(69, 204, 255, 0.14), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(110, 214, 255, 0.26);
+      border-radius: 18px;
+      padding: 11px 13px 9px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .nudge-banner:active { transform: scale(0.985); }
+    .nudge-banner.hidden { display: none; }
+    .nudge-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      border-radius: 16px;
-      padding: 10px 13px;
-      margin-bottom: 14px;
     }
-    .nudge-banner.hidden { display: none; }
     .nudge-text {
-      font-size: 13.5px;
-      font-weight: 600;
+      font-size: 13.8px;
+      font-weight: 700;
       line-height: 1.35;
-      color: #dfe6f5;
+      color: #eef4ff;
+      flex: 1;
+      transition: opacity 0.25s ease;
+    }
+    .nudge-go {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--sky);
+      flex-shrink: 0;
+      line-height: 1;
     }
     .nudge-close {
       background: rgba(255, 255, 255, 0.10);
       border: none;
       color: #c2cce0;
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      font-size: 12px;
+      font-size: 11px;
       flex-shrink: 0;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nudge-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .nudge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: width 0.25s ease, background 0.25s ease;
+      cursor: pointer;
+    }
+    .nudge-dot.active {
+      width: 18px;
+      background: var(--sky);
     }
 
     /* === WHEEL CARDS (BIGGER, BRIGHTER, DISTINCT COLORS + TOY BEARS!) === */
@@ -899,8 +939,8 @@
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
   </div>
 
-  <!-- Top Reward Notification (Dynamic Island Pill) -->
-  <div class="reward-toast" id="rewardToast">
+  <!-- Top Reward Notification (Clickable Dynamic Island Pill -> Tasks) -->
+  <div class="reward-toast" id="rewardToast" onclick="switchTab('tasks')">
     <div class="rt-ico" id="rtIco">
       <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
     </div>
@@ -911,10 +951,14 @@
   <div class="toast" id="toast">Готово</div>
 
   <main class="app">
-    <!-- Reminder Nudge on Entry -->
-    <div class="nudge-banner" id="nudgeBanner">
-      <div class="nudge-text" id="nudgeText">❄️ Приглашай друзей в канал <b>@VismanLudka</b> и забирай подарки до NFT!</div>
-      <button class="nudge-close" onclick="closeNudge()">✕</button>
+    <!-- Clickable Top Banner Carousel (Tasks / Cases / Channel Gifts) -->
+    <div class="nudge-banner" id="nudgeBanner" onclick="onNudgeClick()">
+      <div class="nudge-row">
+        <div class="nudge-text" id="nudgeText">Выполняй задания и забирай баллы на бесплатные прокруты</div>
+        <span class="nudge-go">›</span>
+        <button class="nudge-close" onclick="event.stopPropagation(); closeNudge()">✕</button>
+      </div>
+      <div class="nudge-dots" id="nudgeDots"></div>
     </div>
 
     <!-- ==================== TAB 1: РУЛЕТКА ==================== -->
@@ -1540,7 +1584,62 @@
       playCheckBtnState(btn, false);
     }
 
+    let nudgeIdx = 0;
+    let nudgeTimer = null;
+    function getNudgeSlides() {
+      const remFriends = Math.max(1, 5 - state.refs);
+      return [
+        {
+          tab: 'tasks',
+          html: '🎯 <b>Выполняй задания</b> — забирай баллы и открывай прокруты'
+        },
+        {
+          tab: 'roulette',
+          html: '🎁 <b>Кейсы и рулетки:</b> крути колёса и выигрывай подарки до NFT'
+        },
+        {
+          tab: 'gift',
+          html: state.refs < 5
+            ? `❄️ До подарка <b>Сердечко</b> осталось <b>${remFriends}</b> друзей — зови в <b>@VismanLudka</b>`
+            : '❄️ Зови друзей в канал <b>@VismanLudka</b> и забирай подарки до NFT'
+        }
+      ];
+    }
+
+    function renderNudgeSlide(idx) {
+      const slides = getNudgeSlides();
+      nudgeIdx = ((idx % slides.length) + slides.length) % slides.length;
+      const txt = document.getElementById('nudgeText');
+      const dots = document.getElementById('nudgeDots');
+      if (txt) txt.innerHTML = slides[nudgeIdx].html;
+      if (dots) {
+        dots.innerHTML = slides.map((_, i) =>
+          `<span class="nudge-dot ${i === nudgeIdx ? 'active' : ''}" onclick="event.stopPropagation(); setNudgeSlide(${i})"></span>`
+        ).join('');
+      }
+    }
+
+    function setNudgeSlide(i) {
+      renderNudgeSlide(i);
+      restartNudgeTimer();
+    }
+
+    function onNudgeClick() {
+      const slides = getNudgeSlides();
+      const targetTab = (slides[nudgeIdx] && slides[nudgeIdx].tab) || 'tasks';
+      switchTab(targetTab);
+    }
+
+    function restartNudgeTimer() {
+      clearInterval(nudgeTimer);
+      nudgeTimer = setInterval(() => {
+        const b = document.getElementById('nudgeBanner');
+        if (b && !b.classList.contains('hidden')) renderNudgeSlide(nudgeIdx + 1);
+      }, 4200);
+    }
+
     function closeNudge() {
+      clearInterval(nudgeTimer);
       document.getElementById('nudgeBanner').classList.add('hidden');
     }
 
@@ -1918,16 +2017,10 @@
         linkBox.style.display = 'block';
       }
 
-      // Personalized reminder banner on entry
-      const nudgeEl = document.getElementById('nudgeText');
+      // Render clickable top slider (Tasks / Cases / Channel Gifts)
       const leftBio = bioReadyLeftSec();
-      if (state.bioOk && leftBio === 0) {
-        nudgeEl.innerHTML = '🎉 <b>Бесплатное колесо открыто!</b> Забирай свой спин прямо сейчас.';
-      } else if (state.refs < 5) {
-        nudgeEl.innerHTML = `❄️ До подарка <b>Сердечко</b> осталось всего <b>${5 - state.refs}</b> друзей — зови в канал <b>@VismanLudka</b>!`;
-      } else if (state.questPts >= 100) {
-        nudgeEl.innerHTML = '🔥 У тебя хватает баллов на <b>Квестовое колесо</b> — крути прямо сейчас!';
-      }
+      renderNudgeSlide(nudgeIdx);
+      if (!nudgeTimer) restartNudgeTimer();
 
       // Real Telegram Profile
       const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Пользователь';
