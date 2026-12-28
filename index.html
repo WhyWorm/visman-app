@@ -450,7 +450,10 @@
       border: 1px solid transparent;
       background: transparent;
       color: #c2cce0;
-      font: 700 15.5px/1 inherit;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 15.5px;
+      line-height: 1;
       padding: 13px 6px;
       border-radius: 13px;
       cursor: pointer;
@@ -493,7 +496,11 @@
       width: 100%;
       border-radius: 17px;
       padding: 16px 18px;
-      font: 800 16.5px/1 inherit;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 16.5px;
+      line-height: 1.1;
+      letter-spacing: 0.1px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -513,7 +520,10 @@
       width: 100%;
       border-radius: 15px;
       padding: 15px 16px;
-      font: 700 16px/1 inherit;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1.1;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -627,7 +637,7 @@
     .qi-link { color: var(--sky); font-weight: 800; }
 
     .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-pair button { border-radius: 15px; padding: 14px 10px; font: 800 15.5px/1 inherit; }
+    .btn-pair button { border-radius: 15px; padding: 14px 10px; font-family: inherit; font-weight: 800; font-size: 15.5px; line-height: 1.1; }
 
     .copy-dashed {
       border: 1.5px dashed rgba(69, 204, 255, 0.55);
@@ -677,7 +687,10 @@
       justify-content: center;
       gap: 4px;
       cursor: pointer;
-      font: 700 12.5px/1 inherit;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12.5px;
+      line-height: 1;
       transition: all 0.22s cubic-bezier(0.22, 1.3, 0.36, 1);
     }
     .dock-tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
@@ -924,7 +937,7 @@
         </div>
         <div class="card" style="padding: 13px;">
           <button class="lg lg-btn lg-sky btn-full" onclick="copyRefLink()">
-            <span>🔗</span> Получить мою ссылку в канал
+            Получить мою ссылку в канал
           </button>
         </div>
       </div>
@@ -942,11 +955,11 @@
           </div>
 
           <button class="lg lg-btn lg-sky btn-full" style="margin-bottom:9px;" onclick="syncBot('refresh')">
-            <span>🔄</span> Проверить, сколько я привёл
+            Проверить, сколько я привёл
           </button>
 
           <button class="lg lg-btn lg-sky-soft acc-btn" onclick="toggleAcc(this, 'accStats')">
-            <span class="left"><span>📊</span> Статистика</span>
+            <span class="left">Статистика</span>
             <span class="arrow">▼</span>
           </button>
           <div class="acc-body" id="accStats">
@@ -957,7 +970,7 @@
           </div>
 
           <button class="lg lg-btn lg-sky-soft acc-btn" onclick="toggleAcc(this, 'accInvited')">
-            <span class="left"><span>👥</span> Мои приглашённые (<span id="refCount2">0</span>)</span>
+            <span class="left">Мои приглашённые (<span id="refCount2">0</span>)</span>
             <span class="arrow">▼</span>
           </button>
           <div class="acc-body" id="accInvited">Пока нет приглашённых.</div>
