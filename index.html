@@ -1694,7 +1694,7 @@
         return;
       }
 
-      // If user JUST subscribed or copied tag in this session inside Telegram, ask bot to verify live first
+      // If user already tapped invite/subscribe/copy (or taps Check a 2nd time), verify live via bot!
       if (inTgApp && touchedActions.has(action)) {
         touchedActions.delete(action);
         haptic('light');
@@ -1702,7 +1702,8 @@
         return;
       }
 
-      // Not completed -> smooth RED button + X + red pill notification!
+      // Not completed -> smooth RED button + X + red pill, and arm live bot check on next tap!
+      touchedActions.add(action);
       let errMsg = 'Задание не выполнено';
       if (action === 'check_ref_task') errMsg = 'Пригласи минимум 1 друга';
       else if (action === 'check_sub_ch') errMsg = 'Подпишись на @VismanLudka';
@@ -1827,6 +1828,7 @@
 
     function copyRefLink() {
       haptic('medium');
+      markTouched('check_ref_task');
       if (!personalRefLink) {
         if (tg && tg.initData) {
           sendToBot({ action: 'get_link' });
