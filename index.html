@@ -1964,6 +1964,48 @@
       box.innerHTML = html;
     }
 
+    // Static TGS snapshot cache: renders frame 0 of real TGS onto a bitmap ONCE, then destroys Lottie -> 0 lag!
+    const tgsSnapCache = {};
+    const tgsSnapPending = {};
+    function getStaticTgsSnapshot(path, onReady) {
+      if (!path || !window.lottie) return null;
+      if (tgsSnapCache[path]) return tgsSnapCache[path];
+      if (!tgsSnapPending[path]) {
+        tgsSnapPending[path] = [];
+        const holder = document.createElement('div');
+        holder.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:96px;height:96px;pointer-events:none;';
+        document.body.appendChild(holder);
+        const anim = window.lottie.loadAnimation({
+          container: holder,
+          renderer: 'canvas',
+          loop: false,
+          autoplay: false,
+          path,
+          rendererSettings: { dpr: 2, clearCanvas: true, preserveAspectRatio: 'xMidYMid meet' }
+        });
+        anim.addEventListener('DOMLoaded', () => {
+          try {
+            anim.goToAndStop(0, true);
+            const srcCv = holder.querySelector('canvas');
+            if (srcCv && srcCv.width > 0 && srcCv.height > 0) {
+              const snap = document.createElement('canvas');
+              snap.width = srcCv.width;
+              snap.height = srcCv.height;
+              snap.getContext('2d').drawImage(srcCv, 0, 0);
+              tgsSnapCache[path] = snap;
+            }
+          } catch (_) {}
+          try { anim.destroy(); } catch (_) {}
+          holder.remove();
+          const cbs = tgsSnapPending[path] || [];
+          delete tgsSnapPending[path];
+          cbs.forEach(fn => { try { fn(); } catch (_) {} });
+        });
+      }
+      if (onReady) tgsSnapPending[path].push(onReady);
+      return null;
+    }
+
     function buildWheelDOM(key) {
       buildStudsOnce();
       const cfg = WHEELS[key];
@@ -1974,7 +2016,7 @@
       disk.style.transition = 'none';
       disk.style.transform = `translate3d(0,0,0) rotate(${wheelDeg}deg)`;
 
-      // Render entire wheel onto ONE crisp Retina canvas for buttery 60-120fps GPU rotation!
+      // Render wheel with real static TGS frames onto ONE crisp Retina canvas for 60-120fps GPU spin!
       let cv = disk.querySelector('canvas');
       if (!cv) {
         cv = document.createElement('canvas');
@@ -2006,27 +2048,30 @@
         ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        // Draw crisp icon + label along sector radius
+        // Draw real static TGS sticker (frame 0) + crisp label along sector radius
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(mid + Math.PI / 2);
-        const ico = segs[i].iconTxt || (
-          segs[i].label === 'Сердечко' ? '💝'
-          : segs[i].label === 'Торт' ? '🎂'
-          : segs[i].label === 'Ракета' ? '🚀'
-          : segs[i].label === 'Алмаз' ? '💎'
-          : segs[i].label === 'НФТ' ? '🐸'
-          : '🎁'
-        );
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = segs[i].text;
-        ctx.font = segs[i].iconTxt ? '900 22px -apple-system, BlinkMacSystemFont, sans-serif' : '28px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-        ctx.fillText(ico, 0, -R * 0.67);
 
-        ctx.font = '800 12px -apple-system, BlinkMacSystemFont, sans-serif';
+        if (segs[i].anim) {
+          const snap = getStaticTgsSnapshot(segs[i].anim, () => {
+            if (activeWheel === key && !spinning) buildWheelDOM(key);
+          });
+          if (snap) {
+            const icoSz = n >= 8 ? 40 : 48;
+            ctx.drawImage(snap, -icoSz / 2, -R * 0.69 - icoSz / 2, icoSz, icoSz);
+          }
+        } else if (segs[i].iconTxt) {
+          ctx.fillStyle = segs[i].text;
+          ctx.font = '900 22px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText(segs[i].iconTxt, 0, -R * 0.67);
+        }
+
+        ctx.font = '800 11.5px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.fillStyle = segs[i].text;
-        ctx.fillText(segs[i].label, 0, -R * 0.43);
+        ctx.fillText(segs[i].label, 0, -R * 0.42);
         ctx.restore();
       }
 
@@ -2334,7 +2379,11 @@
       }
       setTimeout(() => {
         document.getElementById('splash').classList.add('hide');
-        setTimeout(destroySplashLottie, 550);
+        setTimeout(() => {
+          destroySplashLottie();
+          // Pre-bake static TGS frames for instant zero-lag wheels
+          ['heart.json', 'cake.json', 'rocket.json', 'diamond.json', 'pepe_nft.json'].forEach(p => getStaticTgsSnapshot(p));
+        }, 550);
         const checkAct = qp.get('check_act') || '';
         const checkRes = qp.get('check_res') || '';
         const rPts = parseInt(qp.get('reward_pts') || '0', 10);
