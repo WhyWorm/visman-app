@@ -238,6 +238,12 @@
       box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 8px 24px rgba(34, 146, 255, 0.40);
       color: #06182c;
     }
+    .lg-sky-soft {
+      background: linear-gradient(180deg, rgba(72, 186, 255, 0.36) 0%, rgba(28, 122, 240, 0.24) 100%);
+      border: 1px solid rgba(122, 214, 255, 0.52);
+      box-shadow: inset 0 1px 0 rgba(215, 244, 255, 0.48), 0 8px 20px rgba(24, 112, 224, 0.28);
+      color: #ffffff;
+    }
     .lg-red {
       background: linear-gradient(180deg, #ff4d63 0%, #dc1831 100%);
       border: 1px solid rgba(255, 178, 188, 0.72);
@@ -960,11 +966,11 @@
             <span id="refNext">Дальше: <b>Сердечко</b> — ещё <b>5</b></span>
           </div>
 
-          <button class="lg lg-btn btn-full" style="margin-bottom:9px;" onclick="syncBot('refresh')">
+          <button class="lg lg-btn lg-sky btn-full" style="margin-bottom:9px;" onclick="syncBot('refresh')">
             <span>🔄</span> Проверить, сколько я привёл
           </button>
 
-          <button class="lg lg-btn acc-btn" onclick="toggleAcc(this, 'accStats')">
+          <button class="lg lg-btn lg-sky-soft acc-btn" onclick="toggleAcc(this, 'accStats')">
             <span class="left"><span>📊</span> Статистика</span>
             <span class="arrow">▼</span>
           </button>
@@ -975,7 +981,7 @@
             Получено подарков: <b id="stGifts">0</b>
           </div>
 
-          <button class="lg lg-btn acc-btn" onclick="toggleAcc(this, 'accInvited')">
+          <button class="lg lg-btn lg-sky-soft acc-btn" onclick="toggleAcc(this, 'accInvited')">
             <span class="left"><span>👥</span> Мои приглашённые (<span id="refCount2">0</span>)</span>
             <span class="arrow">▼</span>
           </button>
@@ -1353,19 +1359,35 @@
     }
 
     const REWARDS = [
-      { id: 'heart', name: 'Сердечко', anim: 'heart.json', sub: 'Подарок за 15 ⭐', need: 5 },
-      { id: 'rocket', name: 'Ракета', anim: 'rocket.json', sub: 'Подарок за 50 ⭐', need: 15 },
-      { id: 'cake', name: 'Торт', anim: 'cake.json', sub: 'Подарок за 50 ⭐', need: 30 },
-      { id: 'diamond', name: 'Алмаз', anim: 'diamond.json', sub: 'Подарок за 100 ⭐', need: 50 },
-      { id: 'nft', name: 'НФТ', anim: 'pepe_nft.json', sub: 'Рандомный', need: 100 }
+      { id: 'heart', name: 'Сердечко', emoji: '💝', anim: 'heart.json', sub: 'Подарок за 15 ⭐', need: 5 },
+      { id: 'rocket', name: 'Ракета', emoji: '🚀', anim: 'rocket.json', sub: 'Подарок за 50 ⭐', need: 15 },
+      { id: 'cake', name: 'Торт', emoji: '🎂', anim: 'cake.json', sub: 'Подарок за 50 ⭐', need: 30 },
+      { id: 'diamond', name: 'Алмаз', emoji: '💎', anim: 'diamond.json', sub: 'Подарок за 100 ⭐', need: 50 },
+      { id: 'nft', name: 'НФТ', emoji: '🐸', anim: 'pepe_nft.json', sub: 'Рандомный', need: 100 }
     ];
 
+    const lottieMap = new WeakMap();
     function mountLottie(el, path) {
       if (!el || !window.lottie) return;
-      if (el.dataset.mounted === path) return;
+      if (el.dataset.mounted === path) {
+        const inst = lottieMap.get(el);
+        if (inst && inst.resize) try { inst.resize(); } catch (_) {}
+        return;
+      }
       el.dataset.mounted = path;
-      el.innerHTML = '';
-      window.lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, autoplay: true, path });
+      const host = document.createElement('div');
+      host.style.cssText = 'width:100%;height:100%;display:flex;align-items:center;justify-content:center;';
+      const inst = window.lottie.loadAnimation({ container: host, renderer: 'svg', loop: true, autoplay: true, path });
+      lottieMap.set(el, inst);
+      inst.addEventListener('DOMLoaded', () => {
+        el.innerHTML = '';
+        el.appendChild(host);
+        try { inst.resize(); } catch (_) {}
+      });
+    }
+
+    function mountRewardLotties() {
+      REWARDS.forEach(r => mountLottie(document.getElementById('anim-' + r.id), r.anim));
     }
 
     let toastT = null;
@@ -1494,7 +1516,10 @@
       const t = document.getElementById('nav-tasks');
       [r, g, t].forEach(b => b.className = 'dock-tab');
       if (name === 'roulette') r.classList.add('active-sky');
-      if (name === 'gift') g.classList.add('active-red');
+      if (name === 'gift') {
+        g.classList.add('active-red');
+        requestAnimationFrame(mountRewardLotties);
+      }
       if (name === 'tasks') t.classList.add('active-green');
       window.scrollTo(0, 0);
     }
@@ -1505,6 +1530,7 @@
       btn.classList.add('active');
       document.querySelectorAll('.subtab').forEach(s => s.classList.remove('active'));
       document.getElementById('sub-' + sub).classList.add('active');
+      if (sub === 'rewards') requestAnimationFrame(mountRewardLotties);
     }
 
     function toggleAcc(btn, id) {
@@ -1844,7 +1870,7 @@
         rWrap.innerHTML = REWARDS.map(r => `
           <div class="reward-item" id="row-${r.id}">
             <div class="reward-left">
-              <div class="reward-anim" id="anim-${r.id}"></div>
+              <div class="reward-anim" id="anim-${r.id}"><span style="font-size:28px;line-height:1;">${r.emoji}</span></div>
               <div>
                 <div class="reward-name">${r.name}</div>
                 <div class="reward-sub">${r.sub}</div>
@@ -1853,8 +1879,8 @@
             <div id="tag-${r.id}"></div>
           </div>
         `).join('');
-        REWARDS.forEach(r => mountLottie(document.getElementById('anim-' + r.id), r.anim));
       }
+      mountRewardLotties();
 
       REWARDS.forEach(r => {
         const row = document.getElementById('row-' + r.id);
