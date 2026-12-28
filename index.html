@@ -161,6 +161,14 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .reward-toast.fail .rt-ico {
+      background: #ff3b52;
+      color: #ffffff;
+    }
+    .reward-toast.fail .rt-badge {
+      display: none;
     }
     .rt-ico svg {
       width: 14px;
@@ -244,7 +252,7 @@
       color: #130829;
     }
 
-    /* === SMOOTH MORPHING CHECK BUTTON (Проверить <-> ✓) === */
+    /* === SMOOTH MORPHING CHECK BUTTON (Проверить <-> ✓ / ✕) === */
     .chk-btn {
       position: relative;
       display: inline-flex;
@@ -255,17 +263,18 @@
     }
     .chk-btn .chk-txt {
       display: inline-block;
-      transition: transform 0.36s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.28s ease;
+      transition: transform 0.34s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.24s ease;
     }
-    .chk-btn .chk-mark {
+    .chk-btn .chk-mark,
+    .chk-btn .chk-fail {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0;
-      transform: scale(0.45) rotate(-14deg);
-      transition: transform 0.42s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.28s ease;
+      transform: scale(0.42) rotate(-14deg);
+      transition: transform 0.40s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.24s ease;
       pointer-events: none;
     }
     .chk-btn .chk-mark svg {
@@ -280,15 +289,30 @@
     .chk-btn .chk-mark path {
       stroke-dasharray: 34;
       stroke-dashoffset: 34;
-      transition: stroke-dashoffset 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+      transition: stroke-dashoffset 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+    }
+    .chk-btn .chk-fail svg {
+      width: 24px;
+      height: 24px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .chk-btn .chk-fail path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
     }
     .chk-btn.is-checked {
       background: linear-gradient(180deg, #69f9b6 0%, #1ed982 100%) !important;
       border-color: rgba(206, 255, 232, 0.88) !important;
-      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 0 24px rgba(62, 242, 158, 0.55) !important;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 0 22px rgba(62, 242, 158, 0.5) !important;
       transform: scale(1.03);
     }
-    .chk-btn.is-checked .chk-txt {
+    .chk-btn.is-checked .chk-txt,
+    .chk-btn.is-failed .chk-txt {
       opacity: 0;
       transform: translateY(-10px) scale(0.8);
     }
@@ -298,6 +322,25 @@
     }
     .chk-btn.is-checked .chk-mark path {
       stroke-dashoffset: 0;
+    }
+    .chk-btn.is-failed {
+      background: linear-gradient(180deg, #ff4d63 0%, #d4142c 100%) !important;
+      border-color: rgba(255, 178, 188, 0.82) !important;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), 0 0 22px rgba(255, 45, 70, 0.5) !important;
+      animation: btnShake 0.38s ease;
+    }
+    .chk-btn.is-failed .chk-fail {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    .chk-btn.is-failed .chk-fail path {
+      stroke-dashoffset: 0;
+    }
+    @keyframes btnShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-5px); }
+      48% { transform: translateX(5px); }
+      74% { transform: translateX(-3px); }
     }
 
     .app {
@@ -858,7 +901,7 @@
 
   <!-- Top Reward Notification (Dynamic Island Pill) -->
   <div class="reward-toast" id="rewardToast">
-    <div class="rt-ico">
+    <div class="rt-ico" id="rtIco">
       <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
     </div>
     <div class="rt-title" id="rtTitle">Награда получена</div>
@@ -1051,9 +1094,10 @@
           <div class="bar-bg" style="height:9px; margin-bottom:13px;"><div class="bar-fg" id="qRefBar"></div></div>
           <div class="btn-pair">
             <button class="lg lg-btn" onclick="copyRefLink()">Пригласить</button>
-            <button class="lg lg-btn lg-sky chk-btn" onclick="verifyQuest(this, 'check_ref_task', 50, 'Приглашение друга')">
+            <button class="lg lg-btn lg-sky chk-btn" data-act="check_ref_task" onclick="verifyQuest(this, 'check_ref_task', 50, 'Приглашение друга')">
               <span class="chk-txt">Проверить</span>
               <span class="chk-mark"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
+              <span class="chk-fail"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6l-12 12"/></svg></span>
             </button>
           </div>
         </div>
@@ -1070,10 +1114,11 @@
             <div class="qi-pts">+5</div>
           </div>
           <div class="btn-pair">
-            <button class="lg lg-btn" onclick="openTg('https://t.me/VismanLudka')">Подписаться</button>
-            <button class="lg lg-btn lg-sky chk-btn" onclick="verifyQuest(this, 'check_sub_ch', 5, 'Подписка на @VismanLudka')">
+            <button class="lg lg-btn" onclick="markTouched('check_sub_ch'); openTg('https://t.me/VismanLudka')">Подписаться</button>
+            <button class="lg lg-btn lg-sky chk-btn" data-act="check_sub_ch" onclick="verifyQuest(this, 'check_sub_ch', 5, 'Подписка на @VismanLudka')">
               <span class="chk-txt">Проверить</span>
               <span class="chk-mark"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
+              <span class="chk-fail"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6l-12 12"/></svg></span>
             </button>
           </div>
         </div>
@@ -1083,10 +1128,11 @@
             <div class="qi-pts">+5</div>
           </div>
           <div class="btn-pair">
-            <button class="lg lg-btn" onclick="openTg('https://t.me/ludo_spins')">Подписаться</button>
-            <button class="lg lg-btn lg-sky chk-btn" onclick="verifyQuest(this, 'check_sub_chat', 5, 'Подписка на @ludo_spins')">
+            <button class="lg lg-btn" onclick="markTouched('check_sub_chat'); openTg('https://t.me/ludo_spins')">Подписаться</button>
+            <button class="lg lg-btn lg-sky chk-btn" data-act="check_sub_chat" onclick="verifyQuest(this, 'check_sub_chat', 5, 'Подписка на @ludo_spins')">
               <span class="chk-txt">Проверить</span>
               <span class="chk-mark"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
+              <span class="chk-fail"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6l-12 12"/></svg></span>
             </button>
           </div>
         </div>
@@ -1103,13 +1149,14 @@
             <div class="qi-pts">+100</div>
           </div>
           <div class="qi-sub">Добавь в свой ник:</div>
-          <div class="copy-dashed" onclick="copyText('@VismanLudka')">
+          <div class="copy-dashed" onclick="markTouched('check_nick'); copyText('@VismanLudka')">
             <div class="val">@VismanLudka</div>
             <div class="hint">Нажми, чтобы скопировать</div>
           </div>
-          <button class="lg lg-btn lg-sky btn-full chk-btn" onclick="verifyQuest(this, 'check_nick', 100, 'Тег @VismanLudka в нике')">
+          <button class="lg lg-btn lg-sky btn-full chk-btn" data-act="check_nick" onclick="verifyQuest(this, 'check_nick', 100, 'Тег @VismanLudka в нике')">
             <span class="chk-txt">Проверить</span>
             <span class="chk-mark"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
+            <span class="chk-fail"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6l-12 12"/></svg></span>
           </button>
         </div>
 
@@ -1119,13 +1166,14 @@
             <div class="qi-pts">+100</div>
           </div>
           <div class="qi-sub">Добавь в описание профиля:</div>
-          <div class="copy-dashed" onclick="copyText('@VismanLudka раздает подарки')">
+          <div class="copy-dashed" onclick="markTouched('check_bio'); copyText('@VismanLudka раздает подарки')">
             <div class="val">@VismanLudka раздает подарки</div>
             <div class="hint">Нажми, чтобы скопировать</div>
           </div>
-          <button class="lg lg-btn lg-sky btn-full chk-btn" onclick="verifyQuest(this, 'check_bio', 100, 'Описание @VismanLudka')">
+          <button class="lg lg-btn lg-sky btn-full chk-btn" data-act="check_bio" onclick="verifyQuest(this, 'check_bio', 100, 'Описание @VismanLudka')">
             <span class="chk-txt">Проверить</span>
             <span class="chk-mark"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>
+            <span class="chk-fail"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6l-12 12"/></svg></span>
           </button>
         </div>
       </div>
@@ -1324,8 +1372,13 @@
       refs: 0,
       invited: [],
       claimedRewards: [],
+      doneTasks: [],
       wins: [],
       bioOk: false,
+      nickOk: false,
+      bioReady: false,
+      subCh: false,
+      subChat: false,
       bioNextAt: 0,
       holdLeft: 0,
       ludkaSpins: 0,
@@ -1335,7 +1388,12 @@
     if (qp.has('refs')) state.refs = parseInt(qp.get('refs'), 10) || 0;
     if (qp.has('invited')) state.invited = qp.get('invited').split(',').filter(Boolean);
     if (qp.has('claimed')) state.claimedRewards = Array.from(new Set([...state.claimedRewards, ...qp.get('claimed').split(',').filter(Boolean)]));
+    if (qp.has('done')) state.doneTasks = qp.get('done').split(',').filter(Boolean);
     if (qp.has('bio')) state.bioOk = qp.get('bio') === '1';
+    if (qp.has('nick_ok')) state.nickOk = qp.get('nick_ok') === '1';
+    if (qp.has('bio_ok')) state.bioReady = qp.get('bio_ok') === '1';
+    if (qp.has('sub_ch')) state.subCh = qp.get('sub_ch') === '1';
+    if (qp.has('sub_chat')) state.subChat = qp.get('sub_chat') === '1';
     if (qp.has('bio_next')) state.bioNextAt = parseInt(qp.get('bio_next'), 10) || 0;
     if (qp.has('hold_left')) state.holdLeft = parseInt(qp.get('hold_left'), 10) || 0;
     if (qp.has('ludka')) state.ludkaSpins = parseInt(qp.get('ludka'), 10) || 0;
@@ -1387,45 +1445,95 @@
       toastT = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    // Sleek Dynamic Island Reward Notification (+5 / +50 / +100)
+    // Sleek Dynamic Island Notification (Green ✓ for reward, Red ✕ for not completed)
     let rewardToastT = null;
-    function showRewardToast(pts, subText = '', titleText = 'Награда получена') {
+    function showRewardToast(pts, subText = '', titleText = 'Награда получена', isError = false) {
       const box = document.getElementById('rewardToast');
+      const ico = document.getElementById('rtIco');
+      box.classList.toggle('fail', Boolean(isError));
+      ico.innerHTML = isError
+        ? '<svg viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6l-12 12"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
       document.getElementById('rtTitle').textContent = titleText;
-      document.getElementById('rtBadge').textContent = typeof pts === 'number' ? `+${pts}` : pts;
+      const badge = document.getElementById('rtBadge');
+      if (isError || pts === '' || pts === 0) {
+        badge.style.display = 'none';
+      } else {
+        badge.style.display = '';
+        badge.textContent = typeof pts === 'number' ? `+${pts}` : pts;
+      }
       box.classList.add('show');
-      haptic('success');
+      haptic(isError ? 'error' : 'success');
       clearTimeout(rewardToastT);
       rewardToastT = setTimeout(() => box.classList.remove('show'), 2300);
     }
 
-    // Smooth morphing "Проверить" -> Checkmark ✓ -> smoothly back + Top Reward Toast
-    function verifyQuest(btn, action, pts, label) {
-      if (btn.dataset.animating === '1') return;
+    const touchedActions = new Set();
+    function markTouched(act) { touchedActions.add(act); }
+
+    function isQuestCompleted(action) {
+      if (action === 'check_ref_task') return state.refs >= 1;
+      if (action === 'check_sub_ch') return state.subCh === true;
+      if (action === 'check_sub_chat') return state.subChat === true;
+      if (action === 'check_nick') return state.nickOk === true;
+      if (action === 'check_bio') return state.bioReady === true || state.bioOk === true;
+      return false;
+    }
+
+    function playCheckBtnState(btn, ok, onDone) {
+      if (!btn || btn.dataset.animating === '1') return;
       btn.dataset.animating = '1';
-      haptic('medium');
-      btn.classList.add('is-checked');
-
-      // Show sleek top notification banner (+5 / +50 / +100)
-      showRewardToast(pts, label, 'Награда получена!');
-
-      // If previewing in browser or demo mode, immediately bump visible points
-      const inTgApp = Boolean(tg && tg.initData);
-      if (!inTgApp) {
-        state.questPts += pts;
-        save();
-      }
-
-      // Smoothly morph checkmark back to "Проверить"
+      const cls = ok ? 'is-checked' : 'is-failed';
+      btn.classList.remove('is-checked', 'is-failed');
+      btn.classList.add(cls);
       setTimeout(() => {
-        btn.classList.remove('is-checked');
+        btn.classList.remove(cls);
         setTimeout(() => {
           btn.dataset.animating = '0';
-          if (inTgApp) {
-            sendToBot({ action });
-          }
-        }, 380);
+          if (onDone) onDone();
+        }, 360);
       }, 1450);
+    }
+
+    // Real quest check: Green ✓ ONLY when completed, Red ✕ when NOT completed!
+    function verifyQuest(btn, action, pts, label) {
+      if (btn.dataset.animating === '1') return;
+      const inTgApp = Boolean(tg && tg.initData);
+      const taskKey = action === 'check_ref_task' ? 'ref_1' : action;
+      const alreadyDone = state.doneTasks.includes(taskKey);
+      const ok = isQuestCompleted(action);
+
+      if (ok) {
+        if (alreadyDone) {
+          showRewardToast('', '', 'Уже выполнено', false);
+          playCheckBtnState(btn, true);
+        } else {
+          showRewardToast(pts, label, 'Награда получена', false);
+          playCheckBtnState(btn, true, () => {
+            if (inTgApp) sendToBot({ action });
+          });
+        }
+        return;
+      }
+
+      // If user JUST subscribed or copied tag in this session inside Telegram, ask bot to verify live first
+      if (inTgApp && touchedActions.has(action)) {
+        touchedActions.delete(action);
+        haptic('light');
+        sendToBot({ action });
+        return;
+      }
+
+      // Not completed -> smooth RED button + X + red pill notification!
+      let errMsg = 'Задание не выполнено';
+      if (action === 'check_ref_task') errMsg = 'Пригласи минимум 1 друга';
+      else if (action === 'check_sub_ch') errMsg = 'Подпишись на @VismanLudka';
+      else if (action === 'check_sub_chat') errMsg = 'Подпишись на @ludo_spins';
+      else if (action === 'check_nick' || action === 'check_bio') {
+        errMsg = state.holdLeft > 0 ? `Держать ещё ${fmtCooldown(state.holdLeft)}` : 'Добавь @VismanLudka на 24ч';
+      }
+      showRewardToast(0, '', errMsg, true);
+      playCheckBtnState(btn, false);
     }
 
     function closeNudge() {
@@ -1895,14 +2003,33 @@
     render();
     window.addEventListener('load', () => {
       render();
+      const initTab = qp.get('tab');
+      if (initTab && ['roulette', 'gift', 'tasks'].includes(initTab)) {
+        switchTab(initTab);
+      }
       setTimeout(() => {
         document.getElementById('splash').classList.add('hide');
-        // If opened back from bot right after earning a quest reward, pop the top reward banner!
+        const checkAct = qp.get('check_act') || '';
+        const checkRes = qp.get('check_res') || '';
         const rPts = parseInt(qp.get('reward_pts') || '0', 10);
-        if (rPts > 0) {
+        if (checkAct && checkRes) {
           setTimeout(() => {
-            showRewardToast(rPts, qp.get('reward_msg') || 'Задание выполнено', 'Награда получена!');
-          }, 350);
+            const btn = document.querySelector(`.chk-btn[data-act="${checkAct}"]`);
+            if (checkRes === 'ok') {
+              if (btn) playCheckBtnState(btn, true);
+              showRewardToast(rPts || '', qp.get('reward_msg') || '', 'Награда получена', false);
+            } else if (checkRes === 'already') {
+              if (btn) playCheckBtnState(btn, true);
+              showRewardToast('', '', 'Уже выполнено', false);
+            } else {
+              if (btn) playCheckBtnState(btn, false);
+              showRewardToast(0, '', 'Задание не выполнено', true);
+            }
+          }, 300);
+        } else if (rPts > 0) {
+          setTimeout(() => {
+            showRewardToast(rPts, qp.get('reward_msg') || '', 'Награда получена', false);
+          }, 300);
         }
       }, 1350);
     });
