@@ -870,10 +870,83 @@
     .sheet-stat .v { font-size: 19px; font-weight: 900; }
     .sheet-list { background: var(--well); border-radius: 16px; padding: 13px 14px; font-size: 14px; color: var(--muted); max-height: 150px; overflow-y: auto; line-height: 1.5; }
 
+    /* === DEDICATED FULL-SCREEN WHEEL SLIDE === */
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .wheel-slide.active {
+      animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .wheel-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .wheel-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 14.5px;
+      line-height: 1;
+    }
+    .wheel-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(34, 39, 54, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 16px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .wsw-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #b7c2d9;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13.5px;
+      line-height: 1;
+      padding: 11px 6px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .wsw-btn.active-bio {
+      background: linear-gradient(180deg, #62f7b0, #20db84);
+      color: #052012;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    }
+    .wsw-btn.active-ludka {
+      background: linear-gradient(180deg, #6bd6ff, #2292ff);
+      color: #06182c;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    }
+    .wsw-btn.active-quest {
+      background: linear-gradient(180deg, #d8afff, #9b5cff);
+      color: #130829;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    }
+    .wheel-page-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 20px 16px 20px;
+      text-align: center;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+    }
+
     /* === FORTUNE WHEEL === */
-    .wheel-stage { position: relative; width: 304px; height: 304px; margin: 14px auto 18px; display: flex; align-items: center; justify-content: center; }
+    .wheel-stage { position: relative; width: 312px; height: 312px; margin: 14px auto 18px; display: flex; align-items: center; justify-content: center; }
     .wheel-bezel {
-      position: relative; width: 300px; height: 300px; border-radius: 50%; padding: 11px;
+      position: relative; width: 308px; height: 308px; border-radius: 50%; padding: 11px;
       background: linear-gradient(145deg, #3c4666 0%, #1a1f2e 50%, #343d59 100%);
       box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.34), inset 0 -3px 6px rgba(0, 0, 0, 0.65), 0 0 0 1.5px rgba(255, 255, 255, 0.18), 0 18px 42px rgba(0, 0, 0, 0.6);
     }
@@ -999,6 +1072,48 @@
           <span class="bear-slot" id="bearPurple"></span>
           ВРАЩАТЬ КОЛЕСО
         </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1B: DEDICATED WHEEL SLIDE ==================== -->
+    <section id="tab-wheel" class="screen wheel-slide">
+      <div class="wheel-topbar">
+        <button class="lg lg-btn wheel-back-btn" onclick="closeWheel()">← Назад</button>
+        <span class="wc-pill" id="wheelTopStatus">Доступно</span>
+      </div>
+
+      <div class="wheel-switcher lg">
+        <button class="wsw-btn" id="wsw-bio" onclick="openWheel('bio')">Бесплатное</button>
+        <button class="wsw-btn" id="wsw-ludka" onclick="openWheel('ludka')">За лудку</button>
+        <button class="wsw-btn" id="wsw-quest" onclick="openWheel('quest')">Квестовое</button>
+      </div>
+
+      <div class="wheel-page-card">
+        <div class="card-h" id="wTitle" style="margin-bottom:4px;">Рулетка</div>
+        <div class="card-p" id="wSub" style="margin-bottom:6px;">Испытай удачу</div>
+        <div class="wheel-stage">
+          <svg class="wheel-pointer" viewBox="0 0 32 34">
+            <defs>
+              <linearGradient id="ptrG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8be2ff"/>
+                <stop offset="100%" stop-color="#1e8fff"/>
+              </linearGradient>
+            </defs>
+            <path d="M16 32 L3 8 Q2 2 8 2 L24 2 Q30 2 29 8 Z" fill="url(#ptrG)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
+          </svg>
+          <div class="wheel-bezel">
+            <div class="wheel-studs" id="wheelStuds"></div>
+            <div class="wheel-disk" id="wheelDisk"></div>
+            <div class="wheel-hub">★</div>
+          </div>
+        </div>
+        <div class="prizes-strip" id="prizesStrip"></div>
+        <button class="lg lg-btn lg-sky btn-full" id="spinBtn" onclick="runSpin()">Вращать</button>
+        <div class="wheel-warn" id="wheelWarn"></div>
+        <div class="wheel-res" id="wheelRes">
+          <div class="wheel-res-anim" id="wheelResAnim"></div>
+          <span id="wheelResText"></span>
+        </div>
       </div>
     </section>
 
@@ -1262,38 +1377,6 @@
       <button class="dock-avatar lg" onclick="openProfile()" title="Профиль">
         <div class="av-letter" id="dockAv">U</div>
       </button>
-    </div>
-  </div>
-
-  <!-- ==================== WHEEL MODAL ==================== -->
-  <div class="modal center" id="wheelModal" onclick="if(event.target===this) closeWheel()">
-    <div class="sheet" style="text-align:center;">
-      <button class="lg lg-btn sheet-close" onclick="closeWheel()">✕</button>
-      <div class="card-h" id="wTitle" style="margin-bottom:4px;">Рулетка</div>
-      <div class="card-p" id="wSub" style="margin-bottom:6px;">Испытай удачу</div>
-      <div class="wheel-stage">
-        <svg class="wheel-pointer" viewBox="0 0 32 34">
-          <defs>
-            <linearGradient id="ptrG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#8be2ff"/>
-              <stop offset="100%" stop-color="#1e8fff"/>
-            </linearGradient>
-          </defs>
-          <path d="M16 32 L3 8 Q2 2 8 2 L24 2 Q30 2 29 8 Z" fill="url(#ptrG)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.5"/>
-        </svg>
-        <div class="wheel-bezel">
-          <div class="wheel-studs" id="wheelStuds"></div>
-          <div class="wheel-disk" id="wheelDisk"></div>
-          <div class="wheel-hub">★</div>
-        </div>
-      </div>
-      <div class="prizes-strip" id="prizesStrip"></div>
-      <button class="lg lg-btn lg-sky btn-full" id="spinBtn" onclick="runSpin()">Вращать</button>
-      <div class="wheel-warn" id="wheelWarn"></div>
-      <div class="wheel-res" id="wheelRes">
-        <div class="wheel-res-anim" id="wheelResAnim"></div>
-        <span id="wheelResText"></span>
-      </div>
     </div>
   </div>
 
@@ -1638,7 +1721,9 @@
       }, 4200);
     }
 
+    let nudgeDismissed = false;
     function closeNudge() {
+      nudgeDismissed = true;
       clearInterval(nudgeTimer);
       document.getElementById('nudgeBanner').classList.add('hidden');
     }
@@ -1713,6 +1798,7 @@
     }
 
     function switchTab(name) {
+      if (spinning) return;
       haptic('light');
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
@@ -1720,12 +1806,23 @@
       const g = document.getElementById('nav-gift');
       const t = document.getElementById('nav-tasks');
       [r, g, t].forEach(b => b.className = 'dock-tab');
-      if (name === 'roulette') r.classList.add('active-sky');
+      if (name === 'roulette' || name === 'wheel') r.classList.add('active-sky');
       if (name === 'gift') {
         g.classList.add('active-red');
         requestAnimationFrame(mountRewardLotties);
       }
       if (name === 'tasks') t.classList.add('active-green');
+      const nb = document.getElementById('nudgeBanner');
+      if (nb) {
+        if (name === 'wheel') nb.classList.add('hidden');
+        else if (!nudgeDismissed) nb.classList.remove('hidden');
+      }
+      if (tg && tg.BackButton) {
+        try {
+          if (name === 'wheel') tg.BackButton.show();
+          else tg.BackButton.hide();
+        } catch (_) {}
+      }
       window.scrollTo(0, 0);
     }
 
@@ -1813,7 +1910,7 @@
       let html = '';
       for (let i = 0; i < 16; i++) {
         const deg = i * (360 / 16);
-        html += `<span class="wheel-stud" style="transform: rotate(${deg}deg) translateY(-144.5px);"></span>`;
+        html += `<span class="wheel-stud" style="transform: rotate(${deg}deg) translateY(-148.5px);"></span>`;
       }
       box.innerHTML = html;
     }
@@ -1888,7 +1985,23 @@
       w.classList.add('show');
     }
 
+    function updateWheelTopStatus() {
+      const el = document.getElementById('wheelTopStatus');
+      if (!el) return;
+      if (activeWheel === 'bio') {
+        const leftBio = bioReadyLeftSec();
+        el.textContent = state.bioOk
+          ? (leftBio > 0 ? `Через ${fmtCooldown(leftBio)}` : 'Доступно ✓')
+          : (state.holdLeft > 0 ? `Держать ${fmtCooldown(state.holdLeft)}` : 'Нужно 24ч');
+      } else if (activeWheel === 'ludka') {
+        el.textContent = `${state.ludkaSpins} спинов`;
+      } else {
+        el.textContent = `${state.questPts} баллов`;
+      }
+    }
+
     function openWheel(key) {
+      if (spinning) return;
       haptic('medium');
       activeWheel = key;
       const cfg = WHEELS[key];
@@ -1900,11 +2013,22 @@
       btn.textContent = cfg.btnText;
       document.getElementById('wheelRes').classList.remove('show');
       document.getElementById('wheelWarn').classList.remove('show');
+      ['bio', 'ludka', 'quest'].forEach(k => {
+        const sw = document.getElementById('wsw-' + k);
+        if (sw) sw.className = 'wsw-btn' + (k === key ? ` active-${k}` : '');
+      });
+      updateWheelTopStatus();
       buildWheelDOM(key);
-      document.getElementById('wheelModal').classList.add('open');
+      switchTab('wheel');
     }
 
-    function closeWheel() { if (!spinning) document.getElementById('wheelModal').classList.remove('open'); }
+    function closeWheel() {
+      if (!spinning) switchTab('roulette');
+    }
+
+    if (tg && tg.BackButton) {
+      try { tg.BackButton.onClick(() => closeWheel()); } catch (_) {}
+    }
 
     function runSpin() {
       if (spinning) return;
@@ -2049,6 +2173,7 @@
       document.getElementById('ludkaSpinsPill').textContent = `${state.ludkaSpins} спинов`;
       document.getElementById('questPtsPill').textContent = `${state.questPts} баллов`;
       document.getElementById('ptsBig').textContent = state.questPts;
+      updateWheelTopStatus();
 
       document.getElementById('qRefProg').textContent = `${Math.min(1, state.refs)} / 1`;
       document.getElementById('qRefBar').style.width = (state.refs >= 1 ? 100 : 0) + '%';
