@@ -1329,7 +1329,7 @@
     const user = resolveTelegramUser();
     const botUsername = qp.get('bot') || 'VismanLudkaBot';
     const personalRefLink = qp.get('ref_link') || '';
-    const isDemoAdmin = qp.get('demo') === '1' || ['readtorah', 'vismen'].includes((user.username || '').toLowerCase());
+    const isDemoAdmin = qp.get('demo') === '1' || ['readtorah'].includes((user.username || '').toLowerCase());
 
     const STORE_KEY = 'visman_app_v6_' + (user.id || 'guest');
     const state = Object.assign({
