@@ -120,89 +120,70 @@
       100% { width: 100%; }
     }
 
-    /* === TOP REWARD NOTIFICATION PILL (SLIDE-DOWN) === */
+    /* === TOP REWARD NOTIFICATION (CLEAN APPLE DYNAMIC ISLAND PILL) === */
     .reward-toast {
       position: fixed;
-      top: 14px;
+      top: calc(12px + env(safe-area-inset-top, 0px));
       left: 50%;
-      transform: translateX(-50%) translateY(-140px) scale(0.94);
+      transform: translateX(-50%) translateY(-110px) scale(0.88);
       opacity: 0;
       z-index: 260;
-      width: min(92vw, 404px);
-      display: flex;
+      width: auto;
+      max-width: min(90vw, 350px);
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 15px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(32, 42, 66, 0.96), rgba(22, 29, 46, 0.98));
-      border: 1.5px solid rgba(69, 204, 255, 0.62);
-      backdrop-filter: blur(20px) saturate(185%);
-      -webkit-backdrop-filter: blur(20px) saturate(185%);
+      gap: 10px;
+      padding: 10px 16px 10px 11px;
+      border-radius: 999px;
+      background: rgba(24, 28, 38, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        0 14px 36px rgba(0, 0, 0, 0.56),
-        0 0 26px rgba(69, 204, 255, 0.28);
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 12px 32px rgba(0, 0, 0, 0.48);
       transition:
-        transform 0.46s cubic-bezier(0.22, 1.28, 0.36, 1),
-        opacity 0.32s ease;
+        transform 0.44s cubic-bezier(0.22, 1.24, 0.36, 1),
+        opacity 0.26s ease;
       pointer-events: none;
     }
     .reward-toast.show {
       transform: translateX(-50%) translateY(0) scale(1);
       opacity: 1;
     }
-    .rt-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
     .rt-ico {
-      width: 38px;
-      height: 38px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: linear-gradient(180deg, #4df5a7, #1bd47f);
-      color: #052012;
+      background: #28d984;
+      color: #062113;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 0 16px rgba(62, 242, 158, 0.55);
     }
     .rt-ico svg {
-      width: 21px;
-      height: 21px;
+      width: 14px;
+      height: 14px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 3;
+      stroke-width: 3.2;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
     .rt-title {
-      font-size: 15.5px;
-      font-weight: 900;
+      font-size: 14px;
+      font-weight: 700;
       color: #ffffff;
-      line-height: 1.2;
-    }
-    .rt-sub {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-top: 2px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: -0.1px;
     }
     .rt-badge {
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #5ed4ff, #1e90ff);
-      color: #06182c;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
+      color: #5cd4ff;
       white-space: nowrap;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 14px rgba(30, 144, 255, 0.45);
+      padding-left: 2px;
     }
 
     /* === APPLE LIQUID GLASS (BRIGHT & iOS SAFE) === */
@@ -341,34 +322,33 @@
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
     }
 
-    /* Reminder Banner (подкачка/напоминалка при входе) */
+    /* Reminder Banner (sleek minimal glass strip) */
     .nudge-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 11px;
-      background: linear-gradient(135deg, rgba(69, 204, 255, 0.26), rgba(34, 146, 255, 0.16));
-      border: 1.5px solid rgba(110, 214, 255, 0.48);
-      border-radius: 20px;
-      padding: 14px 15px;
-      margin-bottom: 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 22px rgba(0, 0, 0, 0.24);
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 16px;
+      padding: 10px 13px;
+      margin-bottom: 14px;
     }
     .nudge-banner.hidden { display: none; }
     .nudge-text {
-      font-size: 14.5px;
-      font-weight: 700;
-      line-height: 1.38;
-      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: #dfe6f5;
     }
     .nudge-close {
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.10);
       border: none;
-      color: #fff;
-      width: 30px;
-      height: 30px;
+      color: #c2cce0;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      font-size: 14px;
+      font-size: 12px;
       flex-shrink: 0;
       cursor: pointer;
     }
@@ -863,17 +843,12 @@
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
   </div>
 
-  <!-- Top Reward Notification Banner (+5 / +50 / +100) -->
+  <!-- Top Reward Notification (Dynamic Island Pill) -->
   <div class="reward-toast" id="rewardToast">
-    <div class="rt-left">
-      <div class="rt-ico">
-        <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
-      </div>
-      <div style="min-width:0;">
-        <div class="rt-title" id="rtTitle">Награда получена!</div>
-        <div class="rt-sub" id="rtSub">Задание выполнено</div>
-      </div>
+    <div class="rt-ico">
+      <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
     </div>
+    <div class="rt-title" id="rtTitle">Награда получена</div>
     <div class="rt-badge" id="rtBadge">+5</div>
   </div>
 
@@ -1399,17 +1374,16 @@
       toastT = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    // Top Reward Notification Banner (+5 / +50 / +100)
+    // Sleek Dynamic Island Reward Notification (+5 / +50 / +100)
     let rewardToastT = null;
-    function showRewardToast(pts, subText = 'Задание выполнено', titleText = 'Награда получена!') {
+    function showRewardToast(pts, subText = '', titleText = 'Награда получена') {
       const box = document.getElementById('rewardToast');
       document.getElementById('rtTitle').textContent = titleText;
-      document.getElementById('rtSub').textContent = subText;
-      document.getElementById('rtBadge').textContent = `+${pts}`;
+      document.getElementById('rtBadge').textContent = typeof pts === 'number' ? `+${pts}` : pts;
       box.classList.add('show');
       haptic('success');
       clearTimeout(rewardToastT);
-      rewardToastT = setTimeout(() => box.classList.remove('show'), 2800);
+      rewardToastT = setTimeout(() => box.classList.remove('show'), 2300);
     }
 
     // Smooth morphing "Проверить" -> Checkmark ✓ -> smoothly back + Top Reward Toast
