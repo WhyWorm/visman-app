@@ -1057,7 +1057,7 @@
           <div class="wc-title">КОЛЕСО ЗА ЛУДКУ:</div>
           <span class="wc-pill" id="ludkaSpinsPill">0 спинов</span>
         </div>
-        <p class="wc-sub" style="margin-bottom:10px;">50 прокрутов в <span style="color:#7cdbff;font-weight:800;text-decoration:underline;cursor:pointer;" onclick="openTg('https://t.me/vismanXchat')">@vismanXchat</span> = 1 вращение с призами до NFT</p>
+        <p class="wc-sub" style="margin-bottom:10px;">50 прокрутов от 1 ⭐ в <span style="color:#7cdbff;font-weight:800;text-decoration:underline;cursor:pointer;" onclick="openTg('https://t.me/vismanXchat')">@vismanXchat</span> = 1 вращение до NFT</p>
         <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:#b8dfff;margin-bottom:6px;">
           <span>Прогресс до кейса</span>
           <span id="ludkaProkText">0 / 50</span>
@@ -1918,7 +1918,7 @@
       },
       ludka: {
         title: 'КОЛЕСО ЗА ЛУДКУ',
-        sub: '1 вращение = 50 прокрутов в @vismanXchat',
+        sub: '1 вращение = 50 прокрутов (от 1 ⭐) в @vismanXchat',
         btnCls: 'lg lg-btn lg-sky btn-full',
         btnText: 'ВРАЩАТЬ ЗА 50 ПРОКРУТОВ',
         segments: [
@@ -2176,7 +2176,7 @@
           if (state.ludkaSpins <= 0) {
             haptic('error');
             const w = document.getElementById('wheelWarn');
-            w.innerHTML = `Для открытия кейса нужно 50 прокрутов в <b>@vismanXchat</b> (сейчас: ${state.ludkaProkruts} / 50).`
+            w.innerHTML = `Для открытия кейса нужно 50 платных прокрутов (от 1 ⭐) в <b>@vismanXchat</b> (сейчас: ${state.ludkaProkruts} / 50).`
               + '<div style="margin-top:10px;"><button class="lg lg-btn lg-sky" style="width:100%;padding:12px;border-radius:13px;font-weight:800;font-size:14px;" onclick="openTg(\'https://t.me/vismanXchat\')">Перейти в @vismanXchat</button></div>';
             w.classList.add('show');
             return;
