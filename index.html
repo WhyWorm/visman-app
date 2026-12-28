@@ -1902,7 +1902,7 @@
       sendToBot({ action: 'claim', reward_id: r.id, reward_name: r.name });
     }
 
-    // === WHEEL (DISTINCT BRIGHT COLORS FOR EACH WHEEL) ===
+    // === WHEEL (DISTINCT BRIGHT COLORS, ULTRA-RARE HIGH TIERS) ===
     const WHEELS = {
       bio: {
         title: 'БЕСПЛАТНОЕ КОЛЕСО УДАЧИ',
@@ -1911,11 +1911,11 @@
         btnText: 'ВРАЩАТЬ БЕСПЛАТНО',
         segments: [
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#17473e', text: '#72ffba', weight: 16 },
-          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 38 },
+          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 35 },
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#1d564b', text: '#72ffba', weight: 16 },
-          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#1d3257', text: '#7cdbff', weight: 4 },
-          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 25.5 },
-          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#521a2d', text: '#ff8095', weight: 0.5 }
+          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#1d3257', text: '#7cdbff', weight: 0.45 },
+          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 32.5 },
+          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#521a2d', text: '#ff8095', weight: 0.05 }
         ]
       },
       ludka: {
@@ -1924,14 +1924,14 @@
         btnCls: 'lg lg-btn lg-sky btn-full',
         btnText: 'ВРАЩАТЬ ЗА 50 ПРОКРУТОВ',
         segments: [
-          { label: 'Ракета', full: '🚀 Ракета', anim: 'rocket.json', color: '#183d6e', text: '#82ddff', weight: 18 },
-          { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#1e2436', text: '#ffffff', weight: 22 },
-          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#1c4880', text: '#82ddff', weight: 14 },
-          { label: '+1 спин', full: '+1 спин', anim: '', iconTxt: '↻1', color: '#242c42', text: '#6bd6ff', weight: 18 },
-          { label: 'Алмаз', full: '💎 Алмаз', anim: 'diamond.json', color: '#183d6e', text: '#90ecff', weight: 8 },
-          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 14 },
-          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#521a2d', text: '#ff8095', weight: 4 },
-          { label: 'Ракета', full: '🚀 Ракета', anim: 'rocket.json', color: '#242c42', text: '#ffffff', weight: 12 }
+          { label: 'Ракета', full: '🚀 Ракета', anim: 'rocket.json', color: '#183d6e', text: '#82ddff', weight: 0.5 },
+          { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#1e2436', text: '#ffffff', weight: 40 },
+          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#1c4880', text: '#82ddff', weight: 0.4 },
+          { label: '+1 спин', full: '+1 спин', anim: '', iconTxt: '↻1', color: '#242c42', text: '#6bd6ff', weight: 2.4 },
+          { label: 'Алмаз', full: '💎 Алмаз', anim: 'diamond.json', color: '#183d6e', text: '#90ecff', weight: 0.15 },
+          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 56 },
+          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#521a2d', text: '#ff8095', weight: 0.05 },
+          { label: 'Ракета', full: '🚀 Ракета', anim: 'rocket.json', color: '#242c42', text: '#ffffff', weight: 0.5 }
         ]
       },
       quest: {
@@ -1941,11 +1941,11 @@
         btnText: 'КРУТИТЬ ЗА 100 БАЛЛОВ',
         segments: [
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#372363', text: '#dfbaff', weight: 16 },
-          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 38 },
+          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 35 },
           { label: 'Сердечко', full: '💝 Сердечко', anim: 'heart.json', color: '#422a75', text: '#dfbaff', weight: 16 },
-          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#1d3257', text: '#7cdbff', weight: 4 },
-          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 25.5 },
-          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#521a2d', text: '#ff8095', weight: 0.5 }
+          { label: 'Торт', full: '🎂 Торт', anim: 'cake.json', color: '#1d3257', text: '#7cdbff', weight: 0.45 },
+          { label: 'Пусто', full: 'Пусто', anim: '', iconTxt: '×', color: '#1b202e', text: '#8d97b0', weight: 32.5 },
+          { label: 'НФТ', full: '🎁 НФТ', anim: 'pepe_nft.json', color: '#521a2d', text: '#ff8095', weight: 0.05 }
         ]
       }
     };
